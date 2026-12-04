@@ -1,0 +1,35 @@
+# Render Blueprint for the free web service. Written from Render's documentation (re-checked 2026-12-04); NOT yet deployed or tested.
+# The database is NOT created here: Render's free Postgres expires, so use a free Neon database (see DEPLOY.md).
+services:
+  - type: web
+    name: classvoice
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CLASSVOICE_SETUP_TOKEN
+        generateValue: true
+      - key: CLASSVOICE_PUBLIC_URL
+        sync: false
+      # Optional email (leave empty to keep email off): see DEPLOY.md
+      - key: SPRING_MAIL_HOST
+        sync: false
+      - key: SPRING_MAIL_PORT
+        sync: false
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH
+        value: "true"
+      - key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
+        value: "true"
+      - key: CLASSVOICE_MAIL_FROM
+        sync: false

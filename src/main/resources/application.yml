@@ -3,6 +3,10 @@ spring:
     name: classvoice
   profiles:
     default: dev
+  session:
+    # Sessions live in the database (table created by Flyway V9). Spring must not create it.
+    jdbc:
+      initialize-schema: never
   jpa:
     open-in-view: false
     hibernate:
@@ -13,8 +17,8 @@ spring:
     cache: true
   servlet:
     multipart:
-      max-file-size: 600KB
-      max-request-size: 700KB
+      max-file-size: 20MB
+      max-request-size: 21MB
 
 server:
   port: ${PORT:8080}
@@ -31,6 +35,21 @@ server:
     include-message: never
 
 classvoice:
+  # Time zone used to show and enter session times. Override with CLASSVOICE_ZONE.
+  zone: ${CLASSVOICE_ZONE:Asia/Kolkata}
+  # Set when the site sits behind a proxy, so share links and QR codes use the public address.
+  public-base-url: ${CLASSVOICE_PUBLIC_URL:}
+  lifecycle:
+    interval-ms: 60000
+  # Written answers (and word themes) stay hidden in a report until this many students have responded.
+  min-responses: 5
+  # Email is off until SMTP settings (SPRING_MAIL_HOST, ...) and CLASSVOICE_MAIL_FROM are set.
+  mail:
+    from: ${CLASSVOICE_MAIL_FROM:}
+    async: true
+  # Local testing helper (demo college with known logins). Only the dev profile switches it on.
+  demo:
+    enabled: false
   # Never commit a real value. Set CLASSVOICE_SETUP_TOKEN in the environment.
   setup-token: ${CLASSVOICE_SETUP_TOKEN:}
   bcrypt-strength: 12

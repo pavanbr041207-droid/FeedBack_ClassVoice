@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('My reports')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('My reports')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/teacher/home}">&larr; Dashboard</a></p>
+    <p class="muted">Reports for your closed sessions, newest first.</p>
+    <p class="muted" th:if="${#lists.isEmpty(rows)}">No closed sessions yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(rows)}">
+      <table>
+        <thead><tr><th>Session</th><th>Subject</th><th>Section</th><th>Responses</th><th>Participation</th><th>Avg rating</th><th></th></tr></thead>
+        <tbody><tr th:each="r : ${rows}">
+          <td th:text="${r.session.title}">Title</td>
+          <td th:text="${r.session.subject.code}">CS101</td>
+          <td th:text="${r.session.section.name}">A</td>
+          <td th:text="${r.submissions} + ' / ' + ${r.eligible}">0 / 0</td>
+          <td th:text="${r.participationPercent} + '%'">0%</td>
+          <td th:text="${r.overallAverage != null} ? ${r.overallAverage} : '–'">–</td>
+          <td><a class="btn btn-primary small" th:href="@{/reports/session/{id}(id=${r.session.id})}">Open</a></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

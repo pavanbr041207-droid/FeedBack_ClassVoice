@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Notifications')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Notifications')}"></header>
+
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No notifications yet.</p>
+    <ul class="notes" th:unless="${#lists.isEmpty(items)}">
+      <li th:each="n : ${items}" th:classappend="${n.read} ? '' : 'unread'">
+        <strong th:text="${n.title}">Title</strong>
+        <span class="muted" th:text="${@appTime.format(n.createdAt)}">time</span><br>
+        <span th:text="${n.message}">Message</span>
+        <a th:if="${n.link != null}" class="btn btn-secondary small" th:href="@{${n.link}}">Open</a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

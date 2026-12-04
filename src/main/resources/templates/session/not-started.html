@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Not open yet')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Not open yet')}"></header>
+
+    <div class="msg big">This feedback session has not opened yet.</div>
+    <p th:text="${s.title}">Title</p>
+    <p>It opens on <strong th:text="${@appTime.format(s.opensAt)}">time</strong>. Please come back then.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/}">Go to ClassVoice</a></p>
+  </main>
+</body>
+</html>

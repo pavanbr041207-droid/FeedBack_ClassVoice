@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Not eligible')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Not eligible')}"></header>
+
+    <div class="msg error big">This session is not for your section.</div>
+    <p>Feedback sessions are open only to students of the section they were created for.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/student/home}">Back to dashboard</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Quick start')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Quick start')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <p class="muted">Create an academic year, its semesters and the sections of your departments in one step. You see a preview first. Anything that already exists is skipped, never duplicated.</p>
+    <form th:action="@{/admin/quick-start/preview}" th:object="${form}" method="post">
+      <label for="yearLabel">Academic year label (for example 2026-27)</label>
+      <input id="yearLabel" th:field="*{yearLabel}" type="text" maxlength="20" required>
+      <label for="start">Year starts</label>
+      <input id="start" th:field="*{start}" type="date" required>
+      <label for="end">Year ends</label>
+      <input id="end" th:field="*{end}" type="date" required>
+      <label for="semesterCount">Semesters in this year (1 to 4)</label>
+      <input id="semesterCount" th:field="*{semesterCount}" type="number" min="1" max="4">
+      <label for="firstNumber">Number of the first semester (for example 1, or 3 for the second year)</label>
+      <input id="firstNumber" th:field="*{firstNumber}" type="number" min="1" max="12">
+      <label>Create sections for these departments</label>
+      <div th:each="d : ${departments}"><label class="check"><input type="checkbox" name="departmentIds" th:value="${d.id}"> <span th:text="${d.code} + ' · ' + ${d.name}">CSE</span></label></div>
+      <p class="muted" th:if="${#lists.isEmpty(departments)}">No departments yet. <a th:href="@{/admin/departments}">Add departments first.</a></p>
+      <label for="sectionNames">Section names, separated by commas</label>
+      <input id="sectionNames" th:field="*{sectionNames}" type="text" maxlength="200">
+      <button type="submit">Show preview</button>
+    </form>
+  </main>
+</body>
+</html>

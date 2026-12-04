@@ -1,35 +1,65 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College Admin dashboard · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('College Admin dashboard')}"></head>
 <body>
   <main class="card wide">
-    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
-    <div class="topbar">
-      <div>
-        <div class="brand" th:text="${collegeName}">College</div>
-        <h1>College Admin dashboard</h1>
-      </div>
-      <form th:action="@{/logout}" method="post">
-        <button class="ghost" type="submit">Sign out</button>
-      </form>
+    <header th:replace="~{fragments/base :: top('College Admin dashboard')}"></header>
+    <p class="muted">Signed in as <span class="pill" th:text="${username}">user</span>
+      <span class="pill" th:text="${mainAdmin} ? 'Main admin' : 'Limited admin'">level</span></p>
+    <div class="notice" th:if="${departmentCount == 0}">
+      <strong>Start here:</strong> no departments exist yet, so teachers cannot register and students cannot be added.
+      <a class="btn btn-primary small" th:href="@{/admin/departments}">Set up departments</a>
     </div>
-    <p class="muted">Signed in as <span class="pill" th:text="${username}">user</span></p>
+    <div th:unless="${checklistDone}">
+      <h2>Getting started</h2>
+      <ul class="checklist">
+        <li th:each="s : ${checklist}"><span class="tick" th:text="${s.done} ? '&#10003;' : '&#9675;'">o</span>
+          <a th:href="@{${s.url}}" th:text="${s.label}" th:classappend="${s.done} ? 'done' : ''">Step</a></li>
+      </ul>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-n" th:text="${activeStudents}">0</span><span class="stat-l">Active students</span></div>
+      <div class="stat"><span class="stat-n" th:text="${activeTeachers}">0</span><span class="stat-l">Active teachers</span></div>
+      <div class="stat"><span class="stat-n" th:text="${pendingTeachers}">0</span><span class="stat-l">Teachers awaiting approval</span></div>
+      <div class="stat"><span class="stat-n" th:text="${activeSessions}">0</span><span class="stat-l">Feedback sessions open now</span></div>
+    </div>
 
-    <h2>Account</h2>
-    <ul class="links">
-      <li><a th:href="@{/admin/settings}">College name and logo</a></li>
-      <li><a th:href="@{/account/password}">Change password</a></li>
-    </ul>
+    <h2>People</h2>
+    <div class="nav-grid">
+      <a class="nav-tile" th:href="@{/admin/students}"><span class="nav-title">Students</span><span class="nav-desc">Records, import and export</span></a>
+      <a class="nav-tile" th:href="@{/admin/teachers}"><span class="nav-title">Teachers and approvals</span><span class="nav-desc">Approve, edit, suspend, reset passwords</span></a>
+      <a class="nav-tile" th:href="@{/admin/assignments}"><span class="nav-title">Teaching assignments</span><span class="nav-desc">Who teaches which subject and section</span></a>
+      <a class="nav-tile" th:href="@{/admin/promotion}"><span class="nav-title">Semester promotion</span><span class="nav-desc">Move a department up a semester</span></a>
+      <a class="nav-tile" th:if="${mainAdmin}" th:href="@{/admin/admins}"><span class="nav-title">Limited admins</span><span class="nav-desc">Add and manage second admins</span></a>
+    </div>
 
-    <h2>Planned in later sessions</h2>
-    <ul class="plan">
-      <li class="muted">Academic structure, teachers, students</li><li class="muted">Feedback sessions and analytics</li>
-    </ul>
+    <h2>Feedback</h2>
+    <div class="nav-grid">
+      <a class="nav-tile" th:href="@{/admin/questions}"><span class="nav-title">Question bank</span><span class="nav-desc">Standard and mandatory questions</span></a>
+      <a class="nav-tile" th:href="@{/admin/sessions}"><span class="nav-title">Feedback sessions</span><span class="nav-desc">All sessions: edit, extend, close, cancel</span></a>
+      <a class="nav-tile" th:href="@{/admin/reports}"><span class="nav-title">Reports and analytics</span><span class="nav-desc">Department and college views</span></a>
+    </div>
+
+    <h2>Academic structure</h2>
+    <div class="nav-grid">
+      <a class="nav-tile" th:href="@{/admin/quick-start}"><span class="nav-title">Quick start</span><span class="nav-desc">Year, semesters and sections in one step</span></a>
+      <a class="nav-tile" th:href="@{/admin/departments}"><span class="nav-title">Departments</span><span class="nav-desc">Codes, names and status</span></a>
+      <a class="nav-tile" th:href="@{/admin/academic-years}"><span class="nav-title">Academic years</span><span class="nav-desc">Year labels and dates</span></a>
+      <a class="nav-tile" th:href="@{/admin/semesters}"><span class="nav-title">Semesters</span><span class="nav-desc">Dates and promotion dates</span></a>
+      <a class="nav-tile" th:href="@{/admin/sections}"><span class="nav-title">Sections</span><span class="nav-desc">By department and semester</span></a>
+      <a class="nav-tile" th:href="@{/admin/subjects}"><span class="nav-title">Subjects</span><span class="nav-desc">Codes and names, CSV import</span></a>
+    </div>
+
+    <div th:if="${mainAdmin}">
+      <h2>College and security</h2>
+      <div class="nav-grid">
+        <a class="nav-tile" th:href="@{/admin/settings}"><span class="nav-title">College name and logo</span><span class="nav-desc">Branding on every page</span></a>
+        <a class="nav-tile" th:href="@{/admin/audit}"><span class="nav-title">Audit log</span><span class="nav-desc">Who changed what</span></a>
+        <a class="nav-tile" th:href="@{/admin/investigations}"><span class="nav-title">Identity investigations</span><span class="nav-desc">Serious misuse only, fully logged</span></a>
+        <a class="nav-tile" th:href="@{/admin/backup}"><span class="nav-title">Backup and restore</span><span class="nav-desc">Download or restore all data</span></a>
+        <a class="nav-tile" th:if="${demoEnabled}" th:href="@{/admin/dev/demo-data}"><span class="nav-title">Demo data (local only)</span><span class="nav-desc">A ready college with known logins</span></a>
+      </div>
+    </div>
   </main>
 </body>
 </html>

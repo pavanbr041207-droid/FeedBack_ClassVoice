@@ -1,5 +1,6 @@
 package com.classvoice.service;
 
+import com.classvoice.domain.AdminLevel;
 import com.classvoice.domain.RoleName;
 import com.classvoice.domain.User;
 import com.classvoice.repo.UserRepository;
@@ -45,7 +46,7 @@ public class SetupService {
         if (!isAvailable()) {
             throw new IllegalStateException("Setup is closed");
         }
-        User admin = userService.createUser(username, password, displayName, RoleName.COLLEGE_ADMIN);
+        User admin = userService.createAdmin(username, password, displayName, AdminLevel.MAIN, false);
         audit.log(admin.getId(), "SETUP_ADMIN_CREATED", "USER", String.valueOf(admin.getId()), "ip=" + ip);
     }
 }

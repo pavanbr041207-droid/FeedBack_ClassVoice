@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Session not found')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Session not found')}"></header>
+
+    <div class="msg error big">We could not find that feedback session.</div>
+    <p>Check the link or QR code, or ask your teacher for a new one.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/}">Go to ClassVoice</a></p>
+  </main>
+</body>
+</html>

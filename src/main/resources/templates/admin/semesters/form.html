@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semester · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Semester</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(years)}">There is no active academic year. <a th:href="@{/admin/academic-years/new}">Create one first.</a></p>
+    <form th:action="${editing} ? @{/admin/semesters/{id}(id=${id})} : @{/admin/semesters}" th:object="${form}" method="post">
+      <label for="academicYearId">Academic year</label>
+      <select id="academicYearId" th:field="*{academicYearId}">
+        <option value="">Choose...</option>
+        <option th:each="y : ${years}" th:value="${y.id}" th:text="${y.label}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('academicYearId')}" th:errors="*{academicYearId}"></div>
+
+      <label for="semesterNumber">Semester number (1 to 12)</label>
+      <input id="semesterNumber" th:field="*{semesterNumber}" type="number" min="1" max="12">
+      <div class="field-error" th:if="${#fields.hasErrors('semesterNumber')}" th:errors="*{semesterNumber}"></div>
+
+      <label for="displayName">Display name</label>
+      <input id="displayName" th:field="*{displayName}" type="text" maxlength="60">
+      <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+
+      <label for="startDate">Start date</label>
+      <input id="startDate" th:field="*{startDate}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
+
+      <label for="endDate">End date</label>
+      <input id="endDate" th:field="*{endDate}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
+
+      <label for="promotionDate">Promotion date (on or after the end date)</label>
+      <input id="promotionDate" th:field="*{promotionDate}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('promotionDate')}" th:errors="*{promotionDate}"></div>
+
+      <button type="submit" th:text="${editing} ? 'Save changes' : 'Create semester'">Save</button>
+    </form>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/semesters}">Cancel</a></p>
+  </main>
+</body>
+</html>

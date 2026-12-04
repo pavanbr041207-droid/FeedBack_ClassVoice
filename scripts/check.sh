@@ -20,7 +20,7 @@ java_21_or_newer() {
 
 secret_scan() {
   if grep -rIEn \
-      --exclude-dir=target --exclude-dir=.git --exclude-dir=logs --exclude-dir=data --exclude=check.sh \
+      --exclude-dir=target --exclude-dir=.git --exclude-dir=logs --exclude-dir=data --exclude-dir=dist --exclude=check.sh --exclude=menu.sh \
       -e 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' \
       -e 'AKIA[0-9A-Z]{16}' \
       -e 'ghp_[A-Za-z0-9]{30,}' \
@@ -31,7 +31,12 @@ secret_scan() {
   return 0
 }
 
+shell_syntax() {
+  bash -n menu.sh && for f in scripts/*.sh; do bash -n "$f" || return 1; done
+}
+
 step "Java 21 or newer installed" java_21_or_newer
+step "Shell scripts syntax (menu + scripts)" shell_syntax
 step "Maven installed" mvn -v
 step "Build + all tests (mvn verify)" mvn -B -q verify
 step "Secret scan" secret_scan

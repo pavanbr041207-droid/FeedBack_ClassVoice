@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Thank you')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Thank you')}"></header>
+
+    <div class="msg ok big">Feedback submitted. Thank you.</div>
+    <p>Your response has been recorded. It is final and cannot be viewed or changed.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/student/home}">Back to dashboard</a></p>
+  </main>
+</body>
+</html>

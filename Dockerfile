@@ -1,4 +1,4 @@
-# UNTESTED in S-01 (no Docker in the build sandbox). Used for free container hosts later.
+# Docker image for free container hosts (Render). Not yet built on Docker by the agent: see DEPLOY.md.
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
@@ -12,6 +12,6 @@ RUN useradd -r -u 1001 classvoice
 COPY --from=build /app/target/classvoice.jar app.jar
 USER classvoice
 ENV SPRING_PROFILES_ACTIVE=prod \
-    JAVA_OPTS="-Xmx256m -XX:+UseSerialGC"
+    JAVA_OPTS="-Xmx256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

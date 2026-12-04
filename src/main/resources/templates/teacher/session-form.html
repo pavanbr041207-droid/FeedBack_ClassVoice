@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Create feedback session')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Create feedback session')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/teacher/home}">&larr; Dashboard</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(assignments)}">You need a teaching assignment from the college admin before you can create a session.</p>
+    <form th:action="@{/teacher/sessions}" th:object="${form}" method="post">
+      <div class="msg error" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</div>
+
+      <label for="assignmentKey">Subject and section</label>
+      <select id="assignmentKey" th:field="*{assignmentKey}">
+        <option value="">Choose...</option>
+        <option th:each="a : ${assignments}" th:value="${a.subject.id} + ':' + ${a.section.id}"
+                th:text="${a.subject.code} + ' ' + ${a.subject.name} + ' · ' + ${a.section.department.code} + ' ' + ${a.section.semester.displayName} + ' · section ' + ${a.section.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('assignmentKey')}" th:errors="*{assignmentKey}"></div>
+
+      <label for="title">Session title</label>
+      <input id="title" th:field="*{title}" type="text" maxlength="150">
+      <div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+
+      <label for="opensAt">Opens (a session must stay open at least 24 hours; 48 to 72 hours is recommended)</label>
+      <input id="opensAt" th:field="*{opensAt}" type="datetime-local">
+      <div class="field-error" th:if="${#fields.hasErrors('opensAt')}" th:errors="*{opensAt}"></div>
+
+      <label for="closesAt">Closes</label>
+      <input id="closesAt" th:field="*{closesAt}" type="datetime-local">
+      <div class="field-error" th:if="${#fields.hasErrors('closesAt')}" th:errors="*{closesAt}"></div>
+
+      <h2>Standard questions</h2>
+      <p class="muted">Questions marked mandatory are always included.</p>
+      <div th:each="q : ${bank}">
+        <label class="check" th:if="${q.mandatory}"><input type="checkbox" checked disabled> <span th:text="${q.category} + ': ' + ${q.questionText}">Question</span> <span class="pill">mandatory</span></label>
+        <label class="check" th:unless="${q.mandatory}"><input type="checkbox" name="questionIds" th:value="${q.id}"> <span th:text="${q.category} + ': ' + ${q.questionText}">Question</span></label>
+      </div>
+
+      <h2>Your own questions (optional, up to 3 here)</h2>
+      <div class="custom" th:each="i : ${#numbers.sequence(0, 2)}">
+        <label th:for="${'ct' + i}" th:text="'Custom question ' + ${i + 1}">Custom question</label>
+        <input th:id="${'ct' + i}" name="customText" type="text" maxlength="300">
+        <label th:for="${'cy' + i}">Type</label>
+        <select th:id="${'cy' + i}" name="customType">
+          <option value="RATING">Rating 1 to 5</option>
+          <option value="YES_NO">Yes / No</option>
+          <option value="MCQ">Multiple choice</option>
+          <option value="TEXT">Written answer</option>
+        </select>
+        <label th:for="${'co' + i}">Options (multiple choice only, one per line)</label>
+        <textarea th:id="${'co' + i}" name="customOptions" rows="3"></textarea>
+        <label class="check"><input type="checkbox" name="customRequired" th:value="${i}"> Students must answer</label>
+      </div>
+      <p class="muted">An optional "additional feedback" box is added to every session automatically.</p>
+
+      <button type="submit">Create session</button>
+    </form>
+  </main>
+</body>
+</html>

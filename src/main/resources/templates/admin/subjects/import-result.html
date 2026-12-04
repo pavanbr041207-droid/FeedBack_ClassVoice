@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Subject import result')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Subject import result')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/subjects}">&larr; Subjects</a></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-n" th:text="${#lists.size(result.successes)}">0</span><span class="stat-l">Imported</span></div>
+      <div class="stat"><span class="stat-n" th:text="${#lists.size(result.failures)}">0</span><span class="stat-l">Rejected</span></div>
+    </div>
+    <div th:if="${!#lists.isEmpty(result.failures)}">
+      <h2>Rejected</h2>
+      <p class="actions"><a class="btn btn-secondary small" th:href="@{/admin/subjects/import/errors.csv}">Download error report</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Row</th><th>Code</th><th>Reason</th></tr></thead>
+        <tbody><tr th:each="f : ${result.failures}"><td th:text="${f.row}">2</td><td th:text="${f.code}">code</td><td th:text="${f.reason}">reason</td></tr></tbody>
+      </table></div>
+    </div>
+  </main>
+</body>
+</html>

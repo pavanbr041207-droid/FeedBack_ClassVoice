@@ -11,7 +11,7 @@
     <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
     <div class="brand" th:text="${collegeName}">College</div>
     <h1>College name and logo</h1>
-    <p><a th:href="@{/admin/home}">Back to dashboard</a></p>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
 
     <div class="msg ok" th:if="${param.saved}">College name saved.</div>
     <div class="msg ok" th:if="${param.logoSaved}">Logo saved.</div>

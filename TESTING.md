@@ -10,3 +10,9 @@ Command: `./scripts/check.sh` (tool check, `mvn verify`, secret scan). Log in `l
 
 Status S-01: 19 tests run, 19 PASS (2026-11-21, local macOS, Java 21.0.13, Spring Boot 3.5.0). NOT TESTED: real browsers, mobile, PostgreSQL, Docker, HTTPS, hosting.
 NOT TESTED at all: real browsers, mobile, PostgreSQL, Docker image, HTTPS cookie behaviour, hosting.
+S-05..S-10: 173 tests run, 173 PASS (2026-11-25, local macOS). NOT TESTED: PostgreSQL, real phone QR scan, free-host deployment, manual browser walkthrough.
+S-11: all tests pass (owner-run, 2026-12-01).
+
+S-12 (2026-12-04): new tests JdbcSessionTest (4), TransientStoreTest (4), FlashStorageTest (1): NOT RUN by owner yet. Agent checks done: javac of all main code against the S-11 dependency jars (OK); migration V9 on PostgreSQL 16.15 and on H2 (OK); S-11 build and S-12 code run on PostgreSQL 16.15 with real HTTP checks (S-11 build: 38 checks; S-12 code: 11 checks; setup, three roles, demo data, student submit, CSV import, password reset): all passed. NOT TESTED: spring-session-jdbc itself (library not available to the agent), Neon, Docker, Render, phone QR.
+S-11: all tests pass (owner-run, 2026-12-01).
+S-12: all checks pass incl. 9 new tests (owner-run, 2026-12-04). Deployment not done yet.

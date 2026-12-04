@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Assign a teacher')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Assign a teacher')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/assignments}">&larr; Assignments</a></p>
+    <p class="muted">The subject and the section must belong to the same department and semester.</p>
+    <form th:action="@{/admin/assignments}" th:object="${form}" method="post">
+      <label for="teacherId">Teacher (approved only)</label>
+      <select id="teacherId" th:field="*{teacherId}">
+        <option value="">Choose...</option>
+        <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.displayName} + ' (' + ${t.username} + ')'"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('teacherId')}" th:errors="*{teacherId}"></div>
+
+      <label for="subjectId">Subject</label>
+      <select id="subjectId" th:field="*{subjectId}">
+        <option value="">Choose...</option>
+        <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.department.code} + ' · ' + ${s.semester.academicYear.label} + ' · ' + ${s.semester.displayName} + ' · ' + ${s.code} + ' ' + ${s.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('subjectId')}" th:errors="*{subjectId}"></div>
+
+      <label for="sectionId">Section</label>
+      <select id="sectionId" th:field="*{sectionId}">
+        <option value="">Choose...</option>
+        <option th:each="s : ${sections}" th:value="${s.id}" th:text="${s.department.code} + ' · ' + ${s.semester.academicYear.label} + ' · ' + ${s.semester.displayName} + ' · ' + ${s.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('sectionId')}" th:errors="*{sectionId}"></div>
+
+      <button type="submit">Create assignment</button>
+    </form>
+  </main>
+</body>
+</html>

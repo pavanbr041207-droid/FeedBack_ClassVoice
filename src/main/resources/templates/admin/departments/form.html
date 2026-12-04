@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Department · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Department</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <form th:action="${editing} ? @{/admin/departments/{id}(id=${id})} : @{/admin/departments}" th:object="${form}" method="post">
+      <label for="code">Code (for example CSE)</label>
+      <input id="code" th:field="*{code}" type="text" maxlength="16">
+      <div class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+
+      <label for="name">Name</label>
+      <input id="name" th:field="*{name}" type="text" maxlength="120">
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+      <button type="submit" th:text="${editing} ? 'Save changes' : 'Create department'">Save</button>
+    </form>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/departments}">Cancel</a></p>
+  </main>
+</body>
+</html>

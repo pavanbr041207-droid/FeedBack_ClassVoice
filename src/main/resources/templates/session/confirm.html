@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Confirm your feedback')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Confirm your feedback')}"></header>
+
+    <div class="notice">Please check your answers. Once you submit, they are final: you cannot change or view them again.</div>
+    <h2 th:text="${s.title}">Title</h2>
+    <ol class="review">
+      <li th:each="l : ${lines}"><span class="muted" th:text="${l.question}">Question</span><br><strong th:text="${l.answer}">Answer</strong></li>
+    </ol>
+    <form th:action="@{/s/{code}/submit(code=${s.code})}" method="post">
+      <button type="submit">Submit final feedback</button>
+    </form>
+    <p class="muted">To change something, go back in your browser, edit, and review again.</p>
+  </main>
+</body>
+</html>

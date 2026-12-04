@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Session')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Session')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/teacher/home}">&larr; Dashboard</a></p>
+    <div class="msg ok" th:if="${param.closed}">Session closed. The report is now available.</div>
+    <div class="msg ok" th:if="${param.edited}">Session updated.</div>
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <h2 th:text="${fs.title}">Title</h2>
+    <table class="kv">
+      <tr><th>Subject</th><td th:text="${fs.subject.code} + ' ' + ${fs.subject.name}">CS101</td></tr>
+      <tr><th>Section</th><td th:text="${fs.section.department.code} + ' · ' + ${fs.section.semester.displayName} + ' · ' + ${fs.section.name}">CSE</td></tr>
+      <tr><th>Opens</th><td th:text="${@appTime.format(fs.opensAt)}">time</td></tr>
+      <tr><th>Closes</th><td th:text="${@appTime.format(fs.closedAt != null ? fs.closedAt : fs.closesAt)}">time</td></tr>
+      <tr><th>Status</th><td th:text="${status}">ACTIVE</td></tr>
+      <tr><th>Responses</th><td th:text="${submissions} + ' of ' + ${fs.eligibleCount} + ' eligible students'">0</td></tr>
+      <tr><th>Session code</th><td><code th:text="${fs.code}">CODE</code></td></tr>
+    </table>
+
+    <p class="actions" th:if="${canEdit}"><a class="btn btn-secondary small" th:href="@{/teacher/sessions/{id}/edit(id=${fs.id})}">Edit title and times</a></p>
+
+    <h2>Share with students</h2>
+    <p class="muted">This link and QR code stay valid after the session ends. Late visitors see "Session Ended! You are late."</p>
+    <label for="shareUrl">Link</label>
+    <input id="shareUrl" type="text" readonly th:value="${shareUrl}">
+    <p class="actions">
+      <button type="button" class="ghost small" data-copy th:attr="data-copy=${shareUrl}">Copy link</button>
+      <button type="button" class="ghost small" hidden data-share-url th:attr="data-share-url=${shareUrl},data-share-title=${fs.title}">Share</button>
+      <a class="btn btn-secondary small" th:href="@{/s/{code}/qr.png(code=${fs.code})}" download="classvoice-session-qr.png">Download QR code</a>
+    </p>
+    <img class="qr" th:src="@{/s/{code}/qr.png(code=${fs.code})}" width="220" height="220" alt="QR code that opens the session link">
+
+    <p class="actions" th:if="${status.name() == 'ENDED'}"><a class="btn btn-primary" th:href="@{/reports/session/{id}(id=${fs.id})}">Open report</a></p>
+    <div th:if="${status.name() == 'ACTIVE'}">
+      <form th:if="${canClose}" th:action="@{/teacher/sessions/{id}/close(id=${fs.id})}" method="post">
+        <button class="danger" type="submit">Close session now</button>
+      </form>
+      <div th:unless="${canClose}">
+        <button class="danger" type="button" disabled>Close session now</button>
+        <p class="muted">A session must stay open for 24 hours before a teacher can close it early. You can close it after <strong th:text="${@appTime.format(earliestClose)}">time</strong>. It also closes by itself at the closing time, and the college admin can close it sooner.</p>
+      </div>
+    </div>
+    <p class="muted" th:if="${status.name() == 'ACTIVE'}">Responses are hidden while the session is open.</p>
+
+    <h2>Questions in this session</h2>
+    <ol>
+      <li th:each="q : ${questions}"><span th:text="${q.questionText}">Question</span> <span class="muted" th:text="'(' + ${q.qtype} + (${q.required} ? ', required' : ', optional') + ')'">type</span></li>
+    </ol>
+  </main>
+  <script th:src="@{/js/share.js}"></script>
+</body>
+</html>

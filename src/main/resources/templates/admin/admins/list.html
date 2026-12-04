@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Admins')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Admins')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.updated}">Admin updated.</div>
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <div class="notice">The main admin can do everything. A limited admin can manage students, teachers, assignments, the academic structure, questions, sessions, promotion and reports, but cannot manage admins, see the audit log or identity lookups, change the college name and logo, delete anyone, or use backup and restore.</div>
+    <p><a class="btn btn-primary" th:href="@{/admin/admins/new}">Add limited admin</a></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Username</th><th>Level</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${items}">
+            <td th:text="${a.displayName}">Name</td>
+            <td th:text="${a.username}">user</td>
+            <td th:text="${a.adminLevel}">MAIN</td>
+            <td th:text="${a.status}">ACTIVE</td>
+            <td class="actions">
+              <span th:if="${a.adminLevel == 'MAIN'}" class="muted">Main admin</span>
+              <form class="inline" th:if="${a.adminLevel != 'MAIN'}" th:action="@{/admin/admins/{id}/status(id=${a.id})}" method="post">
+                <input type="hidden" name="active" th:value="${a.status.name() != 'ACTIVE'}">
+                <button th:class="${a.status.name() == 'ACTIVE'} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${a.status.name() == 'ACTIVE'} ? 'Disable' : 'Enable'">Toggle</button>
+              </form>
+              <form class="inline" th:if="${a.adminLevel != 'MAIN'}" th:action="@{/admin/admins/{id}/reset-password(id=${a.id})}" method="post">
+                <button class="ghost small" type="submit">Reset password</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

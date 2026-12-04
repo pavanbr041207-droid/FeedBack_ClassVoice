@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Student')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Student')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/students}">&larr; Students</a></p>
+    <p class="muted" th:unless="${editing}">A temporary password is created when you save. It is shown once. The student must change it at first sign-in.</p>
+    <form th:action="${editing} ? @{/admin/students/{id}(id=${id})} : @{/admin/students}" th:object="${form}" method="post" autocomplete="off">
+      <label for="usn">USN (used as the username)</label>
+      <input id="usn" th:field="*{usn}" type="text" maxlength="32">
+      <div class="field-error" th:if="${#fields.hasErrors('usn')}" th:errors="*{usn}"></div>
+
+      <label for="fullName">Full name</label>
+      <input id="fullName" th:field="*{fullName}" type="text" maxlength="120">
+      <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+
+      <label for="sectionId">Section (department, year, semester, section)</label>
+      <select id="sectionId" th:field="*{sectionId}">
+        <option value="">Choose...</option>
+        <option th:each="s : ${sections}" th:value="${s.id}" th:text="${s.department.code} + ' · ' + ${s.semester.academicYear.label} + ' · ' + ${s.semester.displayName} + ' · ' + ${s.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('sectionId')}" th:errors="*{sectionId}"></div>
+
+      <label for="admissionYear">Admission year</label>
+      <input id="admissionYear" th:field="*{admissionYear}" type="number" min="1990" max="2100">
+      <div class="field-error" th:if="${#fields.hasErrors('admissionYear')}" th:errors="*{admissionYear}"></div>
+
+      <label for="expectedGraduationDate">Expected graduation date (the account is deactivated on this date)</label>
+      <input id="expectedGraduationDate" th:field="*{expectedGraduationDate}" type="date">
+      <div class="field-error" th:if="${#fields.hasErrors('expectedGraduationDate')}" th:errors="*{expectedGraduationDate}"></div>
+
+      <label for="mobile">Mobile number</label>
+      <input id="mobile" th:field="*{mobile}" type="text" maxlength="20">
+      <div class="field-error" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}"></div>
+
+      <label for="email">Email (optional)</label>
+      <input id="email" th:field="*{email}" type="text" maxlength="120">
+      <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+      <button type="submit" th:text="${editing} ? 'Save changes' : 'Create student'">Save</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -25,6 +25,18 @@ public class LogoService {
     public static final int MAX_DIMENSION = 2000;
 
     private record Detected(String contentType, int width, int height) {
+
+        public String getContentType() {
+            return contentType;
+        }
+
+        public int getWidth() {
+            return width;
+        }
+
+        public int getHeight() {
+            return height;
+        }
     }
 
     private final CollegeLogoRepository repository;

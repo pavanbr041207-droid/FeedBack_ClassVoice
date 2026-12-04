@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Teaching assignments')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Teaching assignments')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.created}">Assignment created.</div>
+    <div class="msg ok" th:if="${param.updated}">Assignment updated.</div>
+    <p><a class="btn btn-primary" th:href="@{/admin/assignments/new}">Add assignment</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No assignments yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>Teacher</th><th>Subject</th><th>Dept</th><th>Year</th><th>Semester</th><th>Section</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${items}">
+            <td th:text="${a.teacher.displayName}">Teacher</td>
+            <td th:text="${a.subject.code} + ' ' + ${a.subject.name}">CS101</td>
+            <td th:text="${a.section.department.code}">CSE</td>
+            <td th:text="${a.section.semester.academicYear.label}">2026-27</td>
+            <td th:text="${a.section.semester.displayName}">Semester 1</td>
+            <td th:text="${a.section.name}">A</td>
+            <td th:text="${a.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <form class="inline" th:action="@{/admin/assignments/{id}/status(id=${a.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!a.active}">
+                <button th:class="${a.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${a.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

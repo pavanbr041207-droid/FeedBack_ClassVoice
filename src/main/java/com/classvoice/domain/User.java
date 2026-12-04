@@ -44,6 +44,25 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
+    @Column(name = "active_session_token", length = 64)
+    private String activeSessionToken;
+
+    @Column(name = "admin_level", length = 16)
+    private String adminLevel;
+
+    @Column(length = 20)
+    private String mobile;
+
+    @Column(length = 120)
+    private String email;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
     protected User() {
     }
 
@@ -102,5 +121,61 @@ public class User {
 
     public void setLastLoginAt(Instant lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public String getActiveSessionToken() {
+        return activeSessionToken;
+    }
+
+    public void setActiveSessionToken(String activeSessionToken) {
+        this.activeSessionToken = activeSessionToken;
+    }
+
+    public String getMobile() {
+        return mobile;
+    }
+
+    public void setMobile(String mobile) {
+        this.mobile = mobile;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Department getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getAdminLevel() {
+        return adminLevel;
+    }
+
+    public void setAdminLevel(String adminLevel) {
+        this.adminLevel = adminLevel;
+    }
+
+    public boolean isMainAdmin() {
+        return AdminLevel.MAIN.equals(adminLevel);
     }
 }

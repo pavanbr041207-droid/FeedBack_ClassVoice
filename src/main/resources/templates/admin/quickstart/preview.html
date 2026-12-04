@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Quick start preview')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Quick start preview')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/quick-start}">&larr; Change details</a></p>
+    <p>Academic year <strong th:text="${form.yearLabel}">2026-27</strong>
+       (<span th:text="${form.start}">start</span> to <span th:text="${form.end}">end</span>)</p>
+    <h2>Semesters</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>No.</th><th>Name</th><th>Starts</th><th>Ends</th><th>Promotion date</th></tr></thead>
+      <tbody><tr th:each="s : ${plan.semesters}"><td th:text="${s.number}">1</td><td th:text="${s.name}">Semester 1</td>
+        <td th:text="${s.start}">s</td><td th:text="${s.end}">e</td><td th:text="${s.promotion}">p</td></tr></tbody>
+    </table></div>
+    <h2>Sections</h2>
+    <p class="muted" th:if="${#lists.isEmpty(plan.sections)}">No sections will be created.</p>
+    <p th:unless="${#lists.isEmpty(plan.sections)}">Sections
+       <strong th:text="${#strings.listJoin(plan.sections, ', ')}">A, B</strong> in every semester above, for
+       <strong th:text="${#lists.size(plan.departments)}">0</strong> department(s):
+       <span th:each="d : ${plan.departments}" class="pill" th:text="${d.code}">CSE</span></p>
+    <form th:action="@{/admin/quick-start/run}" method="post">
+      <input type="hidden" name="yearLabel" th:value="${form.yearLabel}">
+      <input type="hidden" name="start" th:value="${form.start}">
+      <input type="hidden" name="end" th:value="${form.end}">
+      <input type="hidden" name="semesterCount" th:value="${form.semesterCount}">
+      <input type="hidden" name="firstNumber" th:value="${form.firstNumber}">
+      <input type="hidden" name="sectionNames" th:value="${form.sectionNames}">
+      <input type="hidden" name="departmentIds" th:each="id : ${form.departmentIds}" th:value="${id}">
+      <button type="submit">Create everything above</button>
+    </form>
+  </main>
+</body>
+</html>

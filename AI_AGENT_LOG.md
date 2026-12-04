@@ -7,3 +7,7 @@
 - Not done: any deployment, AI analytics, branding editing.
 - Self-review found 1 bug before delivery: SetupService audit row (separate transaction) would reference an uncommitted admin -> FK failure. Fixed by removing the outer transaction. Not proven by test run.
 - 2026-11-21: Owner ran check.sh. First run: 18/19 pass; loginIsLockedAfterFiveFailures failed (filter path check). Fixed LoginRateLimitFilter. Second run: all PASS. S-01 marked VERIFIED.
+- 2026-11-22 S-04: owner approved. Built sections/subjects, department page, filters, tiles/buttons. Delivered as patch zip; menu option 1 applies it.
+- 2026-11-23 S-05..S-10 combined: owner asked to finish the whole project in one patch. Built people, feedback, reports, notifications, deploy guide. Not built by agent (no Maven Central). Hosting limits checked on Render and Neon docs; Render free Postgres expires after 30 days so Neon is used instead.
+- 2026-11-26 S-11: owner approved the backend completion proposal. Built admin levels, deletes, remember me, promotion, email, backup/restore, response minimum, session edit/extend/reminder, quick start, subjects import, checklist, demo data. About 85 new tests. Not built by agent (no Maven Central).
+- 2026-12-04 S-12: owner approved the deployment proposal. Added database sessions, in-memory flash and transient store, V9, pool settings, docs. Ran the S-11 jar and the new code on PostgreSQL 16.15 in the agent sandbox. Did not run Maven or the new tests (Maven Central blocked); did not touch templates or static files.

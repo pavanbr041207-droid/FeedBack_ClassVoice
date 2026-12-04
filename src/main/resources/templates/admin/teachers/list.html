@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Teachers')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Teachers')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.approved}">Teacher approved.</div>
+    <div class="msg ok" th:if="${param.rejected}">Registration rejected.</div>
+    <div class="msg ok" th:if="${param.suspended}">Teacher suspended.</div>
+    <div class="msg ok" th:if="${param.reactivated}">Teacher reactivated.</div>
+    <div class="msg ok" th:if="${param.updated}">Teacher updated.</div>
+    <div class="msg ok" th:if="${param.deleted}">Teacher deleted.</div>
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No teachers have registered yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>Name</th><th>Username</th><th>Department</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${items}">
+            <td th:text="${t.displayName}">Name</td>
+            <td th:text="${t.username}">user</td>
+            <td th:text="${t.department != null} ? ${t.department.code} : ''">CSE</td>
+            <td th:text="${t.mobile}">mobile</td>
+            <td th:text="${t.status}">ACTIVE</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/teachers/{id}/edit(id=${t.id})}">Edit</a>
+              <form class="inline" th:if="${t.status.name() == 'PENDING_APPROVAL'}" th:action="@{/admin/teachers/{id}/approve(id=${t.id})}" method="post"><button class="ghost small" type="submit">Approve</button></form>
+              <form class="inline" th:if="${t.status.name() == 'PENDING_APPROVAL'}" th:action="@{/admin/teachers/{id}/reject(id=${t.id})}" method="post"><button class="ghost small danger" type="submit">Reject</button></form>
+              <form class="inline" th:if="${t.status.name() == 'ACTIVE'}" th:action="@{/admin/teachers/{id}/suspend(id=${t.id})}" method="post"><button class="ghost small danger" type="submit">Suspend</button></form>
+              <form class="inline" th:if="${t.status.name() == 'DISABLED'}" th:action="@{/admin/teachers/{id}/reactivate(id=${t.id})}" method="post"><button class="ghost small" type="submit">Reactivate</button></form>
+              <form class="inline" th:if="${t.status.name() == 'ACTIVE' or t.status.name() == 'DISABLED'}" th:action="@{/admin/teachers/{id}/reset-password(id=${t.id})}" method="post"><button class="ghost small" type="submit">Reset password</button></form>
+              <a th:if="${mainAdmin}" class="btn btn-secondary small" th:href="@{/admin/teachers/{id}/delete(id=${t.id})}">Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

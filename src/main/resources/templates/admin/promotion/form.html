@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Semester promotion')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Semester promotion')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.done != null and param.mode != null and param.mode[0] == 'graduate'}" th:text="${param.done[0]} + ' student(s) graduated and their accounts deactivated.'">Done</div>
+    <div class="msg ok" th:if="${param.done != null and (param.mode == null or param.mode[0] != 'graduate')}" th:text="${param.done[0]} + ' student(s) promoted.'">Done</div>
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <p class="muted">Work on one department at a time. Each active student moves to the section with the same name in the next semester. You see a preview first, and nothing happens before the promotion date unless you choose to run early.</p>
+    <form th:action="@{/admin/promotion/preview}" method="post">
+      <label for="departmentId">Department</label>
+      <select id="departmentId" name="departmentId" required>
+        <option value="">Choose...</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}"></option>
+      </select>
+      <label for="fromId">From semester</label>
+      <select id="fromId" name="fromId" required>
+        <option value="">Choose...</option>
+        <option th:each="m : ${semesters}" th:value="${m.id}" th:text="${m.academicYear.label} + ' · ' + ${m.displayName}"></option>
+      </select>
+      <label for="toId">To semester (not needed for graduation)</label>
+      <select id="toId" name="toId">
+        <option value="">Choose...</option>
+        <option th:each="m : ${semesters}" th:value="${m.id}" th:text="${m.academicYear.label} + ' · ' + ${m.displayName}"></option>
+      </select>
+      <label class="check"><input type="radio" name="mode" value="promote" checked> Promote students to the next semester</label>
+      <label class="check"><input type="radio" name="mode" value="graduate"> Graduate instead (final semester: deactivate the accounts)</label>
+      <button type="submit">Show preview</button>
+    </form>
+  </main>
+</body>
+</html>

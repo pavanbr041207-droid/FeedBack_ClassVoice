@@ -6,7 +6,11 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 3
-      minimum-idle: 1
+      # Neon pauses its compute after 5 idle minutes: let the pool drop idle connections instead of holding dead ones.
+      minimum-idle: 0
+      idle-timeout: 120000
+      max-lifetime: 600000
+      connection-timeout: 20000
 
 server:
   servlet:

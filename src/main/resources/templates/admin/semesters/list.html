@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semesters · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Semesters</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <div class="msg ok" th:if="${param.created}">Semester created.</div>
+    <div class="msg ok" th:if="${param.updated}">Semester updated.</div>
+    <p><a class="btn btn-primary" th:href="@{/admin/semesters/new}">Add semester</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No semesters yet. Create an academic year first.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>Year</th><th>No.</th><th>Name</th><th>Starts</th><th>Ends</th><th>Promotion</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${items}">
+            <td th:text="${s.academicYear.label}">2026-27</td>
+            <td th:text="${s.semesterNumber}">1</td>
+            <td th:text="${s.displayName}">Semester 1</td>
+            <td th:text="${s.startDate}">2026-06-01</td>
+            <td th:text="${s.endDate}">2026-11-30</td>
+            <td th:text="${s.promotionDate}">2026-12-05</td>
+            <td th:text="${s.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/semesters/{id}/edit(id=${s.id})}">Edit</a>
+              <form class="inline" th:action="@{/admin/semesters/{id}/status(id=${s.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!s.active}">
+                <button th:class="${s.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${s.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

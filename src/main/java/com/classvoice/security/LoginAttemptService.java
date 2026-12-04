@@ -16,6 +16,14 @@ public class LoginAttemptService {
     static final Duration LOCK_DURATION = Duration.ofMinutes(15);
 
     private record State(int failures, Instant lockedUntil) {
+
+        public int getFailures() {
+            return failures;
+        }
+
+        public Instant getLockedUntil() {
+            return lockedUntil;
+        }
     }
 
     private final ConcurrentHashMap<String, State> states = new ConcurrentHashMap<>();

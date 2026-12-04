@@ -1,4 +1,7 @@
 spring:
+  autoconfigure:
+    # Most tests use plain in-memory HTTP sessions. JdbcSessionTest switches database sessions back on.
+    exclude: org.springframework.boot.autoconfigure.session.SessionAutoConfiguration
   datasource:
     url: jdbc:h2:mem:cvtest;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
     username: sa
@@ -9,3 +12,7 @@ spring:
 classvoice:
   setup-token: test-setup-token
   bcrypt-strength: 4
+  scheduling:
+    enabled: false
+  mail:
+    async: false

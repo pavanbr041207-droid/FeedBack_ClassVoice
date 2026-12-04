@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Promotion preview')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Promotion preview')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/promotion}">&larr; Back</a></p>
+    <div th:if="${preview != null}">
+      <p>Department <strong th:text="${preview.department.code}">CSE</strong>:
+         <span th:text="${preview.from.academicYear.label} + ' ' + ${preview.from.displayName}">from</span> &rarr;
+         <span th:text="${preview.to.academicYear.label} + ' ' + ${preview.to.displayName}">to</span></p>
+      <div class="notice" th:unless="${preview.dateReached}">The promotion date of <span th:text="${preview.from.displayName}">semester</span> is
+        <strong th:text="${preview.from.promotionDate}">date</strong> and has not arrived yet.</div>
+      <h2><span th:text="${#lists.size(preview.moves)}">0</span> student(s) will move</h2>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(preview.moves)}"><table>
+        <thead><tr><th>USN</th><th>Name</th><th>Now</th><th>Moves to</th></tr></thead>
+        <tbody><tr th:each="m : ${preview.moves}">
+          <td th:text="${m.student.usn}">usn</td><td th:text="${m.student.fullName}">name</td>
+          <td th:text="${m.student.section.name}">A</td><td th:text="${m.target.name}">A</td></tr></tbody>
+      </table></div>
+      <h2 th:if="${!#lists.isEmpty(preview.skips)}"><span th:text="${#lists.size(preview.skips)}">0</span> student(s) will stay where they are</h2>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(preview.skips)}"><table>
+        <thead><tr><th>USN</th><th>Name</th><th>Reason</th></tr></thead>
+        <tbody><tr th:each="k : ${preview.skips}"><td th:text="${k.student.usn}">usn</td><td th:text="${k.student.fullName}">name</td><td th:text="${k.reason}">reason</td></tr></tbody>
+      </table></div>
+    </div>
+    <div th:if="${graduation != null}">
+      <p>Department <strong th:text="${graduation.department.code}">CSE</strong>, <span th:text="${graduation.from.academicYear.label} + ' ' + ${graduation.from.displayName}">semester</span></p>
+      <div class="notice" th:unless="${graduation.dateReached}">The promotion date of <span th:text="${graduation.from.displayName}">semester</span> is
+        <strong th:text="${graduation.from.promotionDate}">date</strong> and has not arrived yet.</div>
+      <h2><span th:text="${#lists.size(graduation.students)}">0</span> student(s) will graduate (accounts deactivated, history kept)</h2>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(graduation.students)}"><table>
+        <thead><tr><th>USN</th><th>Name</th><th>Section</th></tr></thead>
+        <tbody><tr th:each="s : ${graduation.students}"><td th:text="${s.usn}">usn</td><td th:text="${s.fullName}">name</td><td th:text="${s.section.name}">A</td></tr></tbody>
+      </table></div>
+    </div>
+    <form th:action="@{/admin/promotion/run}" method="post">
+      <input type="hidden" name="departmentId" th:value="${departmentId}">
+      <input type="hidden" name="fromId" th:value="${fromId}">
+      <input type="hidden" name="toId" th:value="${toId}">
+      <input type="hidden" name="mode" th:value="${mode}">
+      <label class="check" th:if="${(preview != null and !preview.dateReached) or (graduation != null and !graduation.dateReached)}"><input type="checkbox" name="runEarly" value="true"> Run early, before the promotion date (this is logged)</label>
+      <button type="submit">Confirm and apply</button>
+    </form>
+  </main>
+</body>
+</html>

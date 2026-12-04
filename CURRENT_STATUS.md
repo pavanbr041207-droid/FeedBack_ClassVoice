@@ -1,11 +1,7 @@
-# Current status — 2026-11-21
+# Current status — 2026-12-04
 
-Session: S-01 Foundation. Branch: `feature/s01-foundation`. Overall: VERIFIED (19/19 tests pass, `scripts/check.sh` all PASS, manual admin setup + login + landing page OK on local H2).
-
-Done: governance docs, Maven/Spring Boot project, Flyway V1 schema, Spring Security (3 roles), First-Admin setup, login + role landing pages, tests, scripts, Dockerfile.
-Bug found by tests and fixed: LoginRateLimitFilter used getServletPath(); lockout never triggered in tests. Now uses request URI.
-NOT TESTED: PostgreSQL, Docker image, HTTPS cookie flag, hosting proxy IP handling, real teacher/student login in a browser, mobile.
-Warnings: see KNOWN_ISSUES.md.
-Owner directives: free online hosting, Java-majority, AI analytics (D-005 pending).
-
-Recommended next: S-02 (branding + settings editing + change password).
+Session S-12 (online deployment). S-01 to S-11: tests pass (owner-run, S-11 on 2026-12-01).
+Written in S-12: database sessions (V9), temporary passwords and unconfirmed answers kept out of the database, pool settings for Neon,
+Dockerfile and render.yaml tweaks, new DEPLOY.md. Checked by agent on real PostgreSQL 16.15 (migrations V1-V9 and main flows).
+NOT TESTED: the new JUnit tests (owner to run ./scripts/check.sh), spring-session-jdbc itself, Docker build, Neon, Render, phone QR scan.
+Next: owner runs check.sh, then follows DEPLOY.md steps 1 to 6 (GitHub, Neon, Render, setup, phone test). Then S-13 design, S-14 push notifications.

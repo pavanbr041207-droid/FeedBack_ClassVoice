@@ -6,3 +6,7 @@ spring:
     password: ""
   thymeleaf:
     cache: false
+
+classvoice:
+  demo:
+    enabled: true

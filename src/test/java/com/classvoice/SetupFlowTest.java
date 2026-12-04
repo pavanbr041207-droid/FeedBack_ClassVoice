@@ -59,6 +59,7 @@ class SetupFlowTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?setup"));
         assertThat(userRepo.existsByRole_Name(RoleName.COLLEGE_ADMIN)).isTrue();
+        assertThat(userRepo.findByUsername("principal").orElseThrow().isMainAdmin()).isTrue();
         assertThat(auditRepo.countByAction("SETUP_ADMIN_CREATED")).isEqualTo(1);
 
         mvc.perform(get("/setup")).andExpect(status().isNotFound());

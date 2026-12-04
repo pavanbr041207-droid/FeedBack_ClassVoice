@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Session unavailable')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Session unavailable')}"></header>
+
+    <div class="msg error big">This feedback session has been cancelled.</div>
+    <p>It no longer accepts responses. Please contact your teacher if you think this is a mistake.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/}">Go to ClassVoice</a></p>
+  </main>
+</body>
+</html>

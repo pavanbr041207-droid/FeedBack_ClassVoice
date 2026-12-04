@@ -64,7 +64,7 @@ class SettingsFlowTest {
     }
 
     private RequestBuilder upload(String fileName, String contentType, byte[] bytes) {
-        return upload(fileName, contentType, bytes, user("a").roles("COLLEGE_ADMIN"));
+        return upload(fileName, contentType, bytes, user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"));
     }
 
     private RequestBuilder upload(String fileName, String contentType, byte[] bytes, RequestPostProcessor auth) {
@@ -78,7 +78,7 @@ class SettingsFlowTest {
 
     @Test
     void adminSeesSettingsPage() throws Exception {
-        mvc.perform(get("/admin/settings").with(user("a").roles("COLLEGE_ADMIN")))
+        mvc.perform(get("/admin/settings").with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(DEFAULT_NAME)));
     }
@@ -104,7 +104,7 @@ class SettingsFlowTest {
 
     @Test
     void adminCanRenameCollegeAndItShowsOnPagesAndIsAudited() throws Exception {
-        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN"))
+        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"))
                         .param("displayName", "  Riverside College  "))
                 .andExpect(redirectedUrl("/admin/settings?saved"));
         assertThat(settings.displayName()).isEqualTo("Riverside College");
@@ -115,7 +115,7 @@ class SettingsFlowTest {
 
     @Test
     void blankNameIsRejected() throws Exception {
-        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN"))
+        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"))
                         .param("displayName", "   "))
                 .andExpect(status().isOk());
         assertThat(settings.displayName()).isEqualTo(DEFAULT_NAME);
@@ -123,7 +123,7 @@ class SettingsFlowTest {
 
     @Test
     void tooLongNameIsRejected() throws Exception {
-        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN"))
+        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"))
                         .param("displayName", "x".repeat(121)))
                 .andExpect(status().isOk());
         assertThat(settings.displayName()).isEqualTo(DEFAULT_NAME);
@@ -131,16 +131,16 @@ class SettingsFlowTest {
 
     @Test
     void nameIsHtmlEscapedOnOutput() throws Exception {
-        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN"))
+        mvc.perform(post("/admin/settings/name").with(csrf()).with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"))
                 .param("displayName", "<b>Bold</b>"));
-        mvc.perform(get("/admin/home").with(user("a").roles("COLLEGE_ADMIN")))
+        mvc.perform(get("/admin/home").with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN")))
                 .andExpect(content().string(not(containsString("<b>Bold</b>"))))
                 .andExpect(content().string(containsString("&lt;b&gt;Bold&lt;/b&gt;")));
     }
 
     @Test
     void renameWithoutCsrfIsForbidden() throws Exception {
-        mvc.perform(post("/admin/settings/name").with(user("a").roles("COLLEGE_ADMIN"))
+        mvc.perform(post("/admin/settings/name").with(user("a").roles("COLLEGE_ADMIN", "MAIN_ADMIN"))
                 .param("displayName", "No Csrf")).andExpect(status().isForbidden());
         assertThat(settings.displayName()).isEqualTo(DEFAULT_NAME);
     }

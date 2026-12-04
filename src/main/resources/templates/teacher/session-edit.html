@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Edit session')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Edit session')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{${backUrl}}">&larr; Back</a></p>
+    <p class="muted">A session can be edited only before it opens. The questions stay as they are.</p>
+    <form th:action="@{${action}}" th:object="${form}" method="post">
+      <div class="msg error" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</div>
+      <label for="title">Session title</label>
+      <input id="title" th:field="*{title}" type="text" maxlength="150">
+      <div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+      <label for="opensAt">Opens</label>
+      <input id="opensAt" th:field="*{opensAt}" type="datetime-local">
+      <div class="field-error" th:if="${#fields.hasErrors('opensAt')}" th:errors="*{opensAt}"></div>
+      <label for="closesAt">Closes (at least 24 hours after opening)</label>
+      <input id="closesAt" th:field="*{closesAt}" type="datetime-local">
+      <div class="field-error" th:if="${#fields.hasErrors('closesAt')}" th:errors="*{closesAt}"></div>
+      <button type="submit">Save changes</button>
+    </form>
+  </main>
+</body>
+</html>

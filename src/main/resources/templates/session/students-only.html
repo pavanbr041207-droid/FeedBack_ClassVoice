@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Students only')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Students only')}"></header>
+
+    <div class="msg error big">Only students can give feedback.</div>
+    <p>You are signed in with a teacher or admin account.</p>
+    <p><a class="btn btn-secondary small" th:href="@{${homeUrl}}">Back to dashboard</a></p>
+  </main>
+</body>
+</html>

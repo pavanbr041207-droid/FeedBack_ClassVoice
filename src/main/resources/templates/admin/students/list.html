@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Students')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Students')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.updated}">Student updated.</div>
+    <div class="msg ok" th:if="${param.deleted}">Student deleted.</div>
+    <p class="actions">
+      <a class="btn btn-primary" th:href="@{/admin/students/new}">Add student</a>
+      <a class="btn btn-secondary" th:href="@{/admin/students/import}">Import CSV</a>
+      <a class="btn btn-secondary" th:href="@{/admin/students/export.csv}">Export CSV</a>
+    </p>
+    <form class="filter-row" th:action="@{/admin/students}" method="get">
+      <div>
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+          <option value="">All departments</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}" th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}"></option>
+        </select>
+      </div>
+      <div>
+        <label for="q">USN or name</label>
+        <input id="q" name="q" type="text" th:value="${q}">
+      </div>
+      <button class="ghost small" type="submit">Search</button>
+    </form>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No students found.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>USN</th><th>Name</th><th>Dept</th><th>Year</th><th>Sem</th><th>Section</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${items}">
+            <td th:text="${s.usn}">USN</td>
+            <td th:text="${s.fullName}">Name</td>
+            <td th:text="${s.section.department.code}">CSE</td>
+            <td th:text="${s.section.semester.academicYear.label}">2026-27</td>
+            <td th:text="${s.section.semester.semesterNumber}">1</td>
+            <td th:text="${s.section.name}">A</td>
+            <td th:text="${s.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/students/{id}/edit(id=${s.id})}">Edit</a>
+              <form class="inline" th:action="@{/admin/students/{id}/status(id=${s.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!s.active}">
+                <button th:class="${s.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${s.active} ? 'Deactivate' : 'Reactivate'">Toggle</button>
+              </form>
+              <form class="inline" th:action="@{/admin/students/{id}/reset-password(id=${s.id})}" method="post">
+                <button class="ghost small" type="submit">Reset password</button>
+              </form>
+              <a th:if="${mainAdmin}" class="btn btn-secondary small" th:href="@{/admin/students/{id}/delete(id=${s.id})}">Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Give feedback')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Give feedback')}"></header>
+
+    <div class="notice">Your feedback is confidential, not anonymous. Authorised college officials can look up who wrote a response only for serious misuse such as abuse, threats or harassment, and every such lookup is logged. Your teacher never sees your name. Please be honest and respectful.</div>
+    <h2 th:text="${s.title}">Title</h2>
+    <p class="muted" th:text="${s.subject.code} + ' ' + ${s.subject.name} + ' · section ' + ${s.section.name} + ' · closes ' + ${@appTime.format(s.closesAt)}">details</p>
+    <form th:action="@{/s/{code}/review(code=${s.code})}" method="post">
+      <div class="q" th:each="q : ${questions}">
+        <div class="q-text"><span th:text="${q.questionText}">Question</span><span th:if="${q.required}" class="req"> *</span></div>
+        <div class="choices" th:if="${q.qtype.name() == 'RATING'}">
+          <label class="choice" th:each="n : ${#numbers.sequence(1, 5)}">
+            <input type="radio" th:name="${'q_' + q.id}" th:value="${n}" th:checked="${raw.get(q.id) == n.toString()}">
+            <span th:text="${n}">1</span>
+          </label>
+          <span class="muted">1 = poor, 5 = excellent</span>
+        </div>
+        <div class="choices" th:if="${q.qtype.name() == 'MCQ' or q.qtype.name() == 'YES_NO'}">
+          <label class="choice" th:each="c : ${q.choices}">
+            <input type="radio" th:name="${'q_' + q.id}" th:value="${c}" th:checked="${raw.get(q.id) == c}">
+            <span th:text="${c}">Option</span>
+          </label>
+        </div>
+        <div th:if="${q.qtype.name() == 'TEXT'}">
+          <textarea th:name="${'q_' + q.id}" rows="4" maxlength="2000" th:text="${raw.get(q.id)}"></textarea>
+        </div>
+        <div class="field-error" th:if="${errors.get(q.id) != null}" th:text="${errors.get(q.id)}">Error</div>
+      </div>
+      <div class="q">
+        <label for="captcha">Quick check: what is <strong th:text="${captchaQuestion}">1 + 1 = ?</strong></label>
+        <input id="captcha" name="captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="3">
+        <div class="field-error" th:if="${captchaError != null}" th:text="${captchaError}">Error</div>
+      </div>
+      <button type="submit">Review your answers</button>
+    </form>
+  </main>
+</body>
+</html>

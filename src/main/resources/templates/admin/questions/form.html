@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Question')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Question')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/questions}">&larr; Question bank</a></p>
+    <form th:action="${editing} ? @{/admin/questions/{id}(id=${id})} : @{/admin/questions}" th:object="${form}" method="post">
+      <label for="category">Category</label>
+      <input id="category" th:field="*{category}" type="text" maxlength="60">
+      <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+
+      <label for="questionText">Question</label>
+      <input id="questionText" th:field="*{questionText}" type="text" maxlength="300">
+      <div class="field-error" th:if="${#fields.hasErrors('questionText')}" th:errors="*{questionText}"></div>
+
+      <label for="qtype">Type</label>
+      <select id="qtype" th:field="*{qtype}">
+        <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+      </select>
+
+      <label for="options">Answer options (multiple choice only, one per line, 2 to 8)</label>
+      <textarea id="options" th:field="*{options}" rows="4"></textarea>
+      <div class="field-error" th:if="${#fields.hasErrors('options')}" th:errors="*{options}"></div>
+
+      <label class="check"><input type="checkbox" th:field="*{required}"> Students must answer</label>
+      <label class="check"><input type="checkbox" th:field="*{mandatory}"> Mandatory: included in every session</label>
+
+      <label for="displayOrder">Display order (lower comes first)</label>
+      <input id="displayOrder" th:field="*{displayOrder}" type="number" min="1" max="9999">
+
+      <button type="submit" th:text="${editing} ? 'Save changes' : 'Create question'">Save</button>
+    </form>
+  </main>
+</body>
+</html>

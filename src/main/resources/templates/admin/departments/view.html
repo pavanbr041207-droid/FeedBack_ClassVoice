@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Department · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Department</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <p>
+      <span class="pill" th:text="${department.code}">CSE</span>
+      <strong th:text="${department.name}">Computer Science</strong>
+      <span class="muted" th:text="${department.active} ? '· Active' : '· Inactive'"></span>
+    </p>
+    <p class="actions">
+      <a class="btn btn-secondary small" th:href="@{/admin/departments/{id}/edit(id=${department.id})}">Edit department</a>
+      <a class="btn btn-primary small" th:href="@{/admin/sections/new}">Add section</a>
+      <a class="btn btn-primary small" th:href="@{/admin/subjects/new}">Add subject</a>
+    </p>
+
+    <h2>Sections</h2>
+    <p class="muted" th:if="${#lists.isEmpty(sections)}">No sections yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(sections)}">
+      <table>
+        <thead><tr><th>Year</th><th>Semester</th><th>Section</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${sections}">
+            <td th:text="${s.semester.academicYear.label}">2026-27</td>
+            <td th:text="${s.semester.displayName}">Semester 1</td>
+            <td th:text="${s.name}">A</td>
+            <td th:text="${s.active} ? 'Active' : 'Inactive'">Active</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Subjects</h2>
+    <p class="muted" th:if="${#lists.isEmpty(subjects)}">No subjects yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(subjects)}">
+      <table>
+        <thead><tr><th>Year</th><th>Semester</th><th>Code</th><th>Subject</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${subjects}">
+            <td th:text="${s.semester.academicYear.label}">2026-27</td>
+            <td th:text="${s.semester.displayName}">Semester 1</td>
+            <td th:text="${s.code}">CS101</td>
+            <td th:text="${s.name}">Data Structures</td>
+            <td th:text="${s.active} ? 'Active' : 'Inactive'">Active</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Students and teachers will appear here in later sessions.</p>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/departments}">&larr; All departments</a></p>
+  </main>
+</body>
+</html>

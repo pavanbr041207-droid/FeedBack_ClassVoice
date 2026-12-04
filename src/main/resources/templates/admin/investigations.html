@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Identity investigations')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Identity investigations')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <div class="notice">Feedback is confidential, not anonymous. Use this page only for serious misuse such as abuse, threats or harassment under college policy. Negative or critical feedback is never a reason. Every lookup needs a written reason and is logged.</div>
+    <form class="filter-row" th:action="@{/admin/investigations}" method="get">
+      <div><label for="code">Session code</label><input id="code" name="code" type="text" th:value="${code}" maxlength="16"></div>
+      <button class="ghost small" type="submit">Find submissions</button>
+    </form>
+    <div th:if="${sess != null}">
+      <h2 th:text="${sess.title}">Session</h2>
+      <p class="muted" th:if="${#lists.isEmpty(submissions)}">No submissions in this session.</p>
+      <div class="table-wrap" th:unless="${#lists.isEmpty(submissions)}">
+        <table>
+          <thead><tr><th>Submission</th><th>Reason for lookup</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="s : ${submissions}">
+              <td th:text="'#' + ${s.id}">#1</td>
+              <td colspan="2">
+                <form class="inline-row" th:action="@{/admin/investigations/reveal}" method="post">
+                  <input type="hidden" name="submissionId" th:value="${s.id}">
+                  <input type="text" name="reason" minlength="20" maxlength="500" placeholder="State the serious misuse concern (20+ characters)" required>
+                  <button class="ghost small danger" type="submit">Reveal identity</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h2>Recent lookups</h2>
+    <p class="muted" th:if="${#lists.isEmpty(lookups)}">No lookups so far.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(lookups)}">
+      <table>
+        <thead><tr><th>Time</th><th>Admin</th><th>Submission</th><th>Reason</th></tr></thead>
+        <tbody><tr th:each="l : ${lookups}"><td th:text="${@appTime.format(l.createdAt)}">time</td><td th:text="${l.adminUserId}">1</td><td th:text="${l.submissionId}">1</td><td th:text="${l.reason}">reason</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

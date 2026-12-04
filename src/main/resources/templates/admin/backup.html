@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Backup and restore')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Backup and restore')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <div class="notice">A backup contains everything, including password hashes and the link between feedback and students. Store the file somewhere private and never email or share it.</div>
+    <h2>Download a backup</h2>
+    <p class="muted">One ZIP with all colleges data: structure, people, sessions, answers, settings and the audit log.</p>
+    <form th:action="@{/admin/backup/download}" method="post"><button type="submit">Download backup ZIP</button></form>
+    <h2>Restore a backup</h2>
+    <p class="muted">Restore works only on a fresh installation that has no departments, students, teachers or sessions yet (the first admin may exist). It replaces everything with the content of the backup, including every account, and signs you out. Then sign in with an account from the backup.</p>
+    <form th:action="@{/admin/backup/restore(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data" autocomplete="off">
+      <label for="file">Backup ZIP</label>
+      <input id="file" name="file" type="file" accept=".zip,application/zip" required>
+      <label for="confirm">Type RESTORE to confirm</label>
+      <input id="confirm" name="confirm" type="text" autocomplete="off" required>
+      <button class="danger" type="submit">Restore</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Question bank')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Question bank')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.created}">Question created.</div>
+    <div class="msg ok" th:if="${param.updated}">Question updated.</div>
+    <p class="muted">Mandatory questions are added to every feedback session and teachers cannot remove them.</p>
+    <p><a class="btn btn-primary" th:href="@{/admin/questions/new}">Add question</a></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Category</th><th>Question</th><th>Type</th><th>Mandatory</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="q : ${items}">
+            <td th:text="${q.displayOrder}">10</td>
+            <td th:text="${q.category}">Teaching quality</td>
+            <td th:text="${q.questionText}">Question</td>
+            <td th:text="${q.qtype}">RATING</td>
+            <td th:text="${q.mandatory} ? 'Yes' : 'No'">Yes</td>
+            <td th:text="${q.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/questions/{id}/edit(id=${q.id})}">Edit</a>
+              <form class="inline" th:action="@{/admin/questions/{id}/status(id=${q.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!q.active}">
+                <button th:class="${q.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${q.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Editing a question never changes past sessions: each session keeps its own copy of the questions.</p>
+  </main>
+</body>
+</html>

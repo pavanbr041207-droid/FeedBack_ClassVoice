@@ -12,3 +12,4 @@ logs/
 .classpath
 .project
 .settings/
+dist/

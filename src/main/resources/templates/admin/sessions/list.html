@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Feedback sessions')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Feedback sessions')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.cancelled}">Session cancelled.</div>
+    <div class="msg ok" th:if="${param.closed}">Session closed.</div>
+    <div class="msg ok" th:if="${param.edited}">Session updated.</div>
+    <div class="msg ok" th:if="${param.extended}">Closing time extended.</div>
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <p class="muted" th:if="${#lists.isEmpty(rows)}">No sessions yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(rows)}">
+      <table>
+        <thead><tr><th>Code</th><th>Title</th><th>Teacher</th><th>Subject</th><th>Section</th><th>Opens</th><th>Closes</th><th>Status</th><th>Responses</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${rows}">
+            <td><code th:text="${r.session.code}">CODE</code></td>
+            <td th:text="${r.session.title}">Title</td>
+            <td th:text="${r.session.teacher.displayName}">Teacher</td>
+            <td th:text="${r.session.subject.code}">CS101</td>
+            <td th:text="${r.session.section.department.code} + ' ' + ${r.session.section.name}">CSE A</td>
+            <td th:text="${@appTime.format(r.session.opensAt)}">open</td>
+            <td th:text="${@appTime.format(r.session.closesAt)}">close</td>
+            <td th:text="${r.status}">ACTIVE</td>
+            <td th:text="${r.submissions} + ' / ' + ${r.session.eligibleCount}">0 / 0</td>
+            <td class="actions">
+              <a th:if="${r.status.name() == 'NOT_STARTED'}" class="btn btn-secondary small" th:href="@{/admin/sessions/{id}/edit(id=${r.session.id})}">Edit</a>
+              <form class="inline-row" th:if="${r.status.name() == 'ACTIVE' or r.status.name() == 'NOT_STARTED'}" th:action="@{/admin/sessions/{id}/extend(id=${r.session.id})}" method="post">
+                <input type="datetime-local" name="closesAt" required>
+                <button class="ghost small" type="submit">Extend</button>
+              </form>
+              <a th:if="${r.status.name() == 'ENDED'}" class="btn btn-secondary small" th:href="@{/reports/session/{id}(id=${r.session.id})}">Report</a>
+              <form class="inline" th:if="${r.status.name() == 'ACTIVE'}" th:action="@{/admin/sessions/{id}/close(id=${r.session.id})}" method="post"><button class="ghost small" type="submit">Close now</button></form>
+              <form class="inline" th:if="${r.status.name() == 'ACTIVE' or r.status.name() == 'NOT_STARTED'}" th:action="@{/admin/sessions/{id}/cancel(id=${r.session.id})}" method="post">
+                <input type="text" name="reason" placeholder="Reason" minlength="5" maxlength="300" required>
+                <button class="ghost small danger" type="submit">Cancel</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

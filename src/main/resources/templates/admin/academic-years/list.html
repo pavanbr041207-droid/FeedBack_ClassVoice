@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic years · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Academic years</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <div class="msg ok" th:if="${param.created}">Academic year created.</div>
+    <div class="msg ok" th:if="${param.updated}">Academic year updated.</div>
+    <p><a class="btn btn-primary" th:href="@{/admin/academic-years/new}">Add academic year</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No academic years yet.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>Label</th><th>Starts</th><th>Ends</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="y : ${items}">
+            <td th:text="${y.label}">2026-27</td>
+            <td th:text="${y.startDate}">2026-06-01</td>
+            <td th:text="${y.endDate}">2027-05-31</td>
+            <td th:text="${y.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/academic-years/{id}/edit(id=${y.id})}">Edit</a>
+              <form class="inline" th:action="@{/admin/academic-years/{id}/status(id=${y.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!y.active}">
+                <button th:class="${y.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${y.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subject · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Subject</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <p class="muted" th:if="${#lists.isEmpty(departments) or #lists.isEmpty(semesters)}">You need an active department and an active semester first.</p>
+    <form th:action="${editing} ? @{/admin/subjects/{id}(id=${id})} : @{/admin/subjects}" th:object="${form}" method="post">
+      <label for="departmentId">Department</label>
+      <select id="departmentId" th:field="*{departmentId}">
+        <option value="">Choose...</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></div>
+
+      <label for="semesterId">Semester</label>
+      <select id="semesterId" th:field="*{semesterId}">
+        <option value="">Choose...</option>
+        <option th:each="m : ${semesters}" th:value="${m.id}" th:text="${m.academicYear.label} + ' · ' + ${m.displayName}"></option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('semesterId')}" th:errors="*{semesterId}"></div>
+
+      <label for="code">Subject code (for example CS101)</label>
+      <input id="code" th:field="*{code}" type="text" maxlength="24">
+      <div class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+
+      <label for="name">Subject name</label>
+      <input id="name" th:field="*{name}" type="text" maxlength="120">
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+      <button type="submit" th:text="${editing} ? 'Save changes' : 'Create subject'">Save</button>
+    </form>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/subjects}">Cancel</a></p>
+  </main>
+</body>
+</html>

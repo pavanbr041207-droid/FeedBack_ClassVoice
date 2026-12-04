@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Import students')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Import students')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/students}">&larr; Students</a></p>
+    <div class="msg error" th:if="${error}" th:text="${error}">Error</div>
+    <p>Upload a CSV file. Every row is checked on its own. You get a list of the rows that were imported and the rows that were rejected, with the reason.</p>
+    <p class="actions"><a class="btn btn-secondary small" th:href="@{/admin/students/template.csv}">Download CSV template</a></p>
+    <p class="muted">Required columns: usn, full_name, department_code, academic_year, semester_number, section_name. Optional: admission_year, expected_graduation_date (YYYY-MM-DD), mobile, email. Up to 2000 rows per file.</p>
+    <form th:action="@{/admin/students/import(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
+      <label for="file">CSV file</label>
+      <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      <button type="submit">Import</button>
+    </form>
+  </main>
+</body>
+</html>

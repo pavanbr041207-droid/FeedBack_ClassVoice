@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Respondent identity')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Respondent identity')}"></header>
+
+    <div class="msg error">This lookup has been logged with your reason. Handle this information under the college policy.</div>
+    <table class="kv">
+      <tr><th>Submission</th><td th:text="'#' + ${submissionId}">#1</td></tr>
+      <tr><th>USN</th><td th:text="${student.usn}">USN</td></tr>
+      <tr><th>Name</th><td th:text="${student.fullName}">Name</td></tr>
+      <tr><th>Section</th><td th:text="${student.section.department.code} + ' · ' + ${student.section.semester.displayName} + ' · ' + ${student.section.name}">CSE</td></tr>
+    </table>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/investigations}">&larr; Back</a></p>
+  </main>
+</body>
+</html>

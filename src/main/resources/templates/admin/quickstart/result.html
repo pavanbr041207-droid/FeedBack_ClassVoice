@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Quick start done')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Quick start done')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-n" th:text="${result.years}">0</span><span class="stat-l">Years created</span></div>
+      <div class="stat"><span class="stat-n" th:text="${result.semesters}">0</span><span class="stat-l">Semesters created</span></div>
+      <div class="stat"><span class="stat-n" th:text="${result.sections}">0</span><span class="stat-l">Sections created</span></div>
+      <div class="stat"><span class="stat-n" th:text="${result.skipped}">0</span><span class="stat-l">Already existed (skipped)</span></div>
+    </div>
+    <div th:if="${!#lists.isEmpty(result.problems)}">
+      <h2>Problems</h2>
+      <ul><li th:each="p : ${result.problems}" th:text="${p}">problem</li></ul>
+    </div>
+    <p class="actions"><a class="btn btn-primary" th:href="@{/admin/subjects/import}">Import subjects</a>
+      <a class="btn btn-secondary" th:href="@{/admin/subjects}">Subjects</a>
+      <a class="btn btn-secondary" th:href="@{/admin/sections}">Sections</a></p>
+  </main>
+</body>
+</html>

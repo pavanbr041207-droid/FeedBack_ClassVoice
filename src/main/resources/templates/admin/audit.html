@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Audit log')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Audit log')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <form class="filter-row" th:action="@{/admin/audit}" method="get">
+      <div><label for="prefix">Action starts with</label><input id="prefix" name="prefix" type="text" th:value="${prefix}" placeholder="e.g. SESSION"></div>
+      <button class="ghost small" type="submit">Filter</button>
+    </form>
+    <p class="muted">Showing the latest 200 entries.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Type</th><th>Id</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${rows}">
+            <td th:text="${@appTime.format(a.createdAt)}">time</td>
+            <td th:text="${a.actorUserId}">1</td>
+            <td th:text="${a.action}">ACTION</td>
+            <td th:text="${a.entityType}">TYPE</td>
+            <td th:text="${a.entityId}">1</td>
+            <td th:text="${a.detail}">detail</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

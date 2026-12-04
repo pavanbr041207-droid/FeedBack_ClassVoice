@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Import result')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Import result')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/students}">&larr; Students</a></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-n" th:text="${#lists.size(result.successes)}">0</span><span class="stat-l">Imported</span></div>
+      <div class="stat"><span class="stat-n" th:text="${#lists.size(result.failures)}">0</span><span class="stat-l">Rejected</span></div>
+    </div>
+    <div th:if="${!#lists.isEmpty(result.successes)}">
+      <h2>Imported</h2>
+      <p>Temporary passwords are shown only on this page and in the one-time download. Hand them to students privately.</p>
+      <p class="actions"><a class="btn btn-primary small" th:href="@{/admin/students/import/credentials.csv}">Download credentials (one time)</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Row</th><th>USN</th><th>Name</th><th>Temporary password</th></tr></thead>
+        <tbody><tr th:each="s : ${result.successes}"><td th:text="${s.row}">2</td><td th:text="${s.usn}">usn</td><td th:text="${s.fullName}">name</td><td><code th:text="${s.temporaryPassword}">pw</code></td></tr></tbody>
+      </table></div>
+    </div>
+    <div th:if="${!#lists.isEmpty(result.failures)}">
+      <h2>Rejected</h2>
+      <p class="actions"><a class="btn btn-secondary small" th:href="@{/admin/students/import/errors.csv}">Download error report</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Row</th><th>USN</th><th>Reason</th></tr></thead>
+        <tbody><tr th:each="f : ${result.failures}"><td th:text="${f.row}">2</td><td th:text="${f.usn}">usn</td><td th:text="${f.reason}">reason</td></tr></tbody>
+      </table></div>
+    </div>
+  </main>
+</body>
+</html>

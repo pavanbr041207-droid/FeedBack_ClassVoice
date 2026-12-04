@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Reports and analytics')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Reports and analytics')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <p class="muted">Reports cover sessions that have ended. Averages depend on class size, subject and semester, so they are shown for context and teachers are not ranked.</p>
+    <form class="filter-row" th:action="@{/admin/reports}" method="get">
+      <div>
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+          <option value="">All departments</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}" th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}"></option>
+        </select>
+      </div>
+      <div>
+        <label for="semesterId">Semester</label>
+        <select id="semesterId" name="semesterId">
+          <option value="">All semesters</option>
+          <option th:each="m : ${semesters}" th:value="${m.id}" th:text="${m.academicYear.label} + ' · ' + ${m.displayName}" th:selected="${selectedSemesterId != null and selectedSemesterId == m.id}"></option>
+        </select>
+      </div>
+      <button class="ghost small" type="submit">Apply</button>
+      <a class="btn btn-secondary small" th:href="@{/admin/reports/export.csv(departmentId=${selectedDepartmentId},semesterId=${selectedSemesterId})}">Export CSV</a>
+    </form>
+
+    <h2>By department</h2>
+    <p class="muted" th:if="${#lists.isEmpty(departmentRows)}">No ended sessions match.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(departmentRows)}">
+      <table>
+        <thead><tr><th>Department</th><th>Sessions</th><th>Avg participation %</th><th>Avg rating (of 5)</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${departmentRows}">
+            <td th:text="${d.code} + ' · ' + ${d.name}">CSE</td>
+            <td th:text="${d.sessions}">1</td>
+            <td th:text="${d.averageParticipation}">0</td>
+            <td th:text="${d.averageRating != null} ? ${d.averageRating} : '–'">–</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Sessions</h2>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(rows)}">
+      <table>
+        <thead><tr><th>Session</th><th>Teacher</th><th>Subject</th><th>Section</th><th>Responses</th><th>Participation</th><th>Avg rating</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${rows}">
+            <td th:text="${r.session.title}">Title</td>
+            <td th:text="${r.session.teacher.displayName}">Teacher</td>
+            <td th:text="${r.session.subject.code}">CS101</td>
+            <td th:text="${r.session.section.department.code} + ' ' + ${r.session.section.name}">CSE A</td>
+            <td th:text="${r.submissions} + ' / ' + ${r.eligible}">0 / 0</td>
+            <td th:text="${r.participationPercent} + '%'">0%</td>
+            <td th:text="${r.overallAverage != null} ? ${r.overallAverage} : '–'">–</td>
+            <td><a class="btn btn-secondary small" th:href="@{/reports/session/{id}(id=${r.session.id})}">Open</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

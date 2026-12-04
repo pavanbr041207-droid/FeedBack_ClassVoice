@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Demo data (local testing)')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Demo data (local testing)')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="notice">This page exists only on your own computer (development mode). It creates a ready college with known logins so you can test quickly. It is never available online.</div>
+    <div th:if="${result == null}">
+      <form th:action="@{/admin/dev/demo-data}" method="post"><button type="submit">Load demo college</button></form>
+    </div>
+    <div th:if="${result != null}">
+      <div class="msg ok" th:text="${result.alreadyLoaded} ? 'Demo data was already loaded.' : 'Demo college created.'">Done</div>
+      <table class="kv">
+        <tr><th>Teacher username</th><td><code th:text="${result.teacherUsername}">demo.teacher</code></td></tr>
+        <tr><th>Teacher password</th><td><code th:text="${result.teacherPassword}">password</code></td></tr>
+        <tr><th>Student username</th><td><code th:text="${result.studentUsername}">demo.student</code></td></tr>
+        <tr><th>Student password</th><td><code th:text="${result.studentPassword}">password</code></td></tr>
+        <tr th:if="${result.sessionCode != null}"><th>Open demo session</th><td><code th:text="${result.sessionCode}">CODE</code></td></tr>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

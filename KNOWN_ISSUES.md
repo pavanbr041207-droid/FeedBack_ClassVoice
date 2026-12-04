@@ -10,3 +10,22 @@
 9. `ddl-auto=none`: mapping mistakes surface in tests/runtime, not at startup.
 10. Setup race: two simultaneous setup submissions could both pass the "no admin yet" check. Needs token holder + exact timing; low risk, not fixed.
 1a. RESOLVED 2026-11-21: build and tests now executed locally by owner, 19/19 pass. Issues 2-10 still open.
+16. HTTP sessions live in memory. On a free host every spin-down or restart signs everyone out and forgets a half-filled feedback form. Submitted feedback is safe.
+17. The captcha is a simple sum: it stops casual repeats, not determined bots. Students must sign in anyway.
+18. Small classes can reveal a person through their written style. No minimum-response rule exists yet (open decision).
+19. Anyone with direct database access can read the identity mapping table by design (needed for the audited lookup). Protect database credentials.
+20. Insights are simple rules and a short word list; they do not understand sarcasm or other languages.
+21. Not verified on PostgreSQL, a real phone camera scanning the QR, or the free host. Image dimension checks use the JDK image reader.
+22. Report access for a session is blocked until it ends, for admins too; there is no live view for admins.
+1b. RESOLVED 2026-11-25: S-05..S-10 built and tested locally by owner, 173/173 pass.
+23. Email has not been tried against a real mail server; free providers have daily limits (check them before relying on email for a whole college).
+24. Backup contains password hashes and the identity mapping. Anyone holding the file can see them; keep it private. Restore replaces every account and signs you out.
+25. Restore and the new SQL have run on the local test database only, not on PostgreSQL yet.
+26. A remembered device is trusted for 30 days; an admin ending it means changing, resetting or suspending the account.
+27. Limited-admin rules are enforced on the server; the dashboard simply hides what a limited admin cannot use.
+28. Phone/browser push notifications do not exist yet (S-14, after deployment).
+16a. UPDATED 2026-12-04 (S-12): sign-in sessions are now stored in the database, so a restart no longer signs everyone out (NOT VERIFIED until JdbcSessionTest passes and a host restart is tried). A half-filled review step and student-import results are still forgotten on restart by design (D-029).
+21a. UPDATED 2026-12-04: migrations V1-V9 and the main flows ran on PostgreSQL 16.15 in the agent sandbox (setup, logins, demo data, student submit, import, password reset). NOT tested: Neon itself, backup/restore on PostgreSQL, real mail, phone QR scan, Docker build, Render.
+23. Spring Session writes to the database on requests, so Neon's compute stays awake while people use the site and for a few minutes after. Fine for a pilot (100 CU-hours per month on the free plan).
+24. Flash messages, import results and pending answers live in memory of one instance: do not run two instances without changing this.
+25. Client IP behind Render's proxy is still unverified (see issue 4); check the audit log after the first deploy.

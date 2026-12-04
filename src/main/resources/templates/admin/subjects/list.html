@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subjects · ClassVoice</title>
+  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+</head>
+<body>
+  <main class="card wide">
+    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+    <div class="brand" th:text="${collegeName}">College</div>
+    <h1>Subjects</h1>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <div class="msg ok" th:if="${param.created}">Subject created.</div>
+    <div class="msg ok" th:if="${param.updated}">Subject updated.</div>
+    <p class="actions"><a class="btn btn-primary" th:href="@{/admin/subjects/new}">Add subject</a>
+      <a class="btn btn-secondary" th:href="@{/admin/subjects/import}">Import CSV</a></p>
+    <form class="filter-row" th:action="@{/admin/subjects}" method="get">
+      <div>
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+          <option value="">All departments</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}" th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}"></option>
+        </select>
+      </div>
+      <button class="ghost small" type="submit">Filter</button>
+    </form>
+    <p class="muted" th:if="${#lists.isEmpty(items)}">No subjects to show.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+      <table>
+        <thead><tr><th>Department</th><th>Year</th><th>Semester</th><th>Code</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${items}">
+            <td th:text="${s.department.code}">CSE</td>
+            <td th:text="${s.semester.academicYear.label}">2026-27</td>
+            <td th:text="${s.semester.displayName}">Semester 1</td>
+            <td th:text="${s.code}">CS101</td>
+            <td th:text="${s.name}">Data Structures</td>
+            <td th:text="${s.active} ? 'Active' : 'Inactive'">Active</td>
+            <td class="actions">
+              <a class="btn btn-secondary small" th:href="@{/admin/subjects/{id}/edit(id=${s.id})}">Edit</a>
+              <form class="inline" th:action="@{/admin/subjects/{id}/status(id=${s.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!s.active}">
+                <button th:class="${s.active} ? 'ghost small danger' : 'ghost small'" type="submit" th:text="${s.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

@@ -5,3 +5,15 @@ session fixation migration, logout invalidates session, login lockout (5 failure
 server-side role matchers, generic login error (no user enumeration), audit log without usernames or passwords, one-time setup token compared in constant time.
 Secrets: environment variables only. `.env` git-ignored. `scripts/check.sh` runs a basic secret scan (not a replacement for a real scanner).
 Report vulnerabilities to the project owner. No hidden accounts exist.
+
+## Added in S-05 to S-10
+Temporary passwords are shown once and stored only as hashes; forced change at first sign-in; one active session per student (database token);
+feedback answers store no identity; identity lookups need an admin, a written reason, and are logged; submission time kept only as a day;
+uploads and CSV: size caps, content checks, formula-injection neutralised in CSV exports; reports closed until a session ends; session links never expose answers.
+
+## Added in S-11
+Main and limited admins (extra authority MAIN_ADMIN), delete with typed confirmation and no orphan identity links, rotating remember-me tokens
+ended by any password or status change, backup only for the main admin, written answers hidden below five responses, emails never carry passwords.
+
+## Sessions in the database (S-12)
+The sessions table holds the session id, the username and the serialized sign-in. It never holds temporary passwords or unconfirmed feedback answers (kept in memory only, D-029). Protect the database credentials as before.

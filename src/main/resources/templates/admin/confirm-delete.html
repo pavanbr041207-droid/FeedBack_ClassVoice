@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Confirm delete')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Confirm delete')}"></header>
+
+    <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
+    <p>You are about to delete <strong th:text="${target}">Name</strong>.</p>
+    <div class="notice" th:text="${consequences}">What happens</div>
+    <form th:action="@{${action}}" method="post" autocomplete="off">
+      <label for="confirm" th:text="${confirmLabel}">Type to confirm</label>
+      <input id="confirm" name="confirm" type="text" autocomplete="off" required>
+      <button class="danger" type="submit">Delete permanently</button>
+    </form>
+    <p><a class="btn btn-secondary small" th:href="@{${backUrl}}">Cancel</a></p>
+  </main>
+</body>
+</html>

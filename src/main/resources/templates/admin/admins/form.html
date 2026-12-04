@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Add limited admin')}"></head>
+<body>
+  <main class="card">
+    <header th:replace="~{fragments/base :: top('Add limited admin')}"></header>
+
+    <p><a class="btn btn-secondary small" th:href="@{/admin/admins}">&larr; Admins</a></p>
+    <p class="muted">A temporary password is created and shown once. The new admin must change it at first sign-in.</p>
+    <form th:action="@{/admin/admins}" th:object="${form}" method="post" autocomplete="off">
+      <label for="displayName">Full name</label>
+      <input id="displayName" th:field="*{displayName}" type="text" maxlength="120">
+      <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+      <label for="username">Username</label>
+      <input id="username" th:field="*{username}" type="text" maxlength="32">
+      <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+      <button type="submit">Create limited admin</button>
+    </form>
+  </main>
+</body>
+</html>
