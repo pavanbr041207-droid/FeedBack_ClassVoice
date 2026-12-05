@@ -2,13 +2,14 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Student dashboard')}"></head>
 <body>
-  <main class="card wide">
+  <main class="card wide home">
     <header th:replace="~{fragments/base :: top('Student dashboard')}"></header>
 
     <div th:if="${student == null}">
       <div class="msg error">Your student profile is not set up yet. Please contact the college office.</div>
     </div>
     <div th:if="${student != null}">
+      <p class="lede">Open feedback sessions for your class appear below. Your feedback is confidential, not anonymous.</p>
       <table class="kv">
         <tr><th>Name</th><td th:text="${student.fullName}">Name</td></tr>
         <tr><th>USN</th><td th:text="${student.usn}">USN</td></tr>

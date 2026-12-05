@@ -29,3 +29,5 @@
 23. Spring Session writes to the database on requests, so Neon's compute stays awake while people use the site and for a few minutes after. Fine for a pilot (100 CU-hours per month on the free plan).
 24. Flash messages, import results and pending answers live in memory of one instance: do not run two instances without changing this.
 25. Client IP behind Render's proxy is still unverified (see issue 4); check the audit log after the first deploy.
+26. Appearance settings (S-13B) are not included in the backup ZIP and are not touched by a restore. If the database is rebuilt, the look returns to the defaults until the admin chooses again.
+27. The admin/appearance page and the meta tag are front-end work: until that template is delivered, GET /admin/appearance has no page to show (the backend and tests are ready).

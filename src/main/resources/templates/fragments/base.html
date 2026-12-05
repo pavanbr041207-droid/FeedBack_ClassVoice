@@ -2,20 +2,25 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6D1F2F">
   <title th:text="${title} + ' · ClassVoice'">ClassVoice</title>
   <link rel="stylesheet" th:href="@{/css/classvoice.css}">
+  <script defer src="/js/ui.js"></script>
 </head>
 <body>
   <header th:fragment="top(title)" class="page-top">
-    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
-    <div class="topbar">
-      <div>
+    <div class="lockup">
+      <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+      <div class="lockup-text">
+        <div class="eyebrow">ClassVoice</div>
         <div class="brand" th:text="${collegeName}">College</div>
-        <h1 th:text="${title}">Title</h1>
       </div>
-      <nav class="topnav" th:if="${role != null}">
-        <a class="btn btn-secondary small" th:href="@{${homeUrl}}">Dashboard</a>
+    </div>
+    <div class="topbar">
+      <h1 th:text="${title}">Title</h1>
+      <nav class="topnav" th:if="${role != null}" aria-label="Main">
+        <a class="btn btn-secondary small nav-home" th:href="@{${homeUrl}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</a>
         <a class="btn btn-secondary small" th:href="@{/notifications}">Notifications<span class="badge" th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span></a>
         <a class="btn btn-secondary small" th:href="@{/account/password}">Password</a>
         <form class="inline" th:action="@{/logout}" method="post"><button class="ghost small" type="submit">Sign out</button></form>

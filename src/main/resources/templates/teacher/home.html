@@ -2,9 +2,10 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Teacher dashboard')}"></head>
 <body>
-  <main class="card wide">
+  <main class="card wide home">
     <header th:replace="~{fragments/base :: top('Teacher dashboard')}"></header>
 
+    <p class="lede">Create a session, share its link or QR code with your class, and read the results once it closes.</p>
     <p class="muted">Signed in as <span class="pill" th:text="${teacher != null} ? ${teacher.displayName} : ${username}">user</span></p>
     <p class="actions">
       <a class="btn btn-primary" th:href="@{/teacher/sessions/new}">Create feedback session</a>

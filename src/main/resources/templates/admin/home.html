@@ -2,8 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('College Admin dashboard')}"></head>
 <body>
-  <main class="card wide">
+  <main class="card wide home">
     <header th:replace="~{fragments/base :: top('College Admin dashboard')}"></header>
+    <p class="lede">Set up your college, manage people and run teacher feedback sessions from one place.</p>
     <p class="muted">Signed in as <span class="pill" th:text="${username}">user</span>
       <span class="pill" th:text="${mainAdmin} ? 'Main admin' : 'Limited admin'">level</span></p>
     <div class="notice" th:if="${departmentCount == 0}">

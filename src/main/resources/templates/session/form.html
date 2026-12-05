@@ -6,6 +6,7 @@
     <header th:replace="~{fragments/base :: top('Give feedback')}"></header>
 
     <div class="notice">Your feedback is confidential, not anonymous. Authorised college officials can look up who wrote a response only for serious misuse such as abuse, threats or harassment, and every such lookup is logged. Your teacher never sees your name. Please be honest and respectful.</div>
+    <p class="lede">Questions marked * are required. Choose the answer that fits best and be honest: your teacher reads the combined results to improve.</p>
     <h2 th:text="${s.title}">Title</h2>
     <p class="muted" th:text="${s.subject.code} + ' ' + ${s.subject.name} + ' · section ' + ${s.section.name} + ' · closes ' + ${@appTime.format(s.closesAt)}">details</p>
     <form th:action="@{/s/{code}/review(code=${s.code})}" method="post">

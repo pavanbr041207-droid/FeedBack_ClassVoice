@@ -2,6 +2,8 @@ package com.classvoice.web;
 
 import com.classvoice.repo.UserRepository;
 import com.classvoice.security.RoleRoutes;
+import com.classvoice.service.Appearance;
+import com.classvoice.service.AppearanceService;
 import com.classvoice.service.CollegeSettingsService;
 import com.classvoice.service.NotificationService;
 import com.classvoice.service.UserService;
@@ -17,11 +19,20 @@ public class GlobalModelAdvice {
     private final CollegeSettingsService settings;
     private final UserRepository users;
     private final NotificationService notifications;
+    private final AppearanceService appearance;
 
-    public GlobalModelAdvice(CollegeSettingsService settings, UserRepository users, NotificationService notifications) {
+    public GlobalModelAdvice(CollegeSettingsService settings, UserRepository users, NotificationService notifications,
+                             AppearanceService appearance) {
+        this.appearance = appearance;
         this.settings = settings;
         this.users = users;
         this.notifications = notifications;
+    }
+
+    /** The site look (S-13B). Never null: falls back to the defaults. Present on every page, public ones too. */
+    @ModelAttribute("appearance")
+    public Appearance appearance() {
+        return appearance.get();
     }
 
     @ModelAttribute("collegeName")

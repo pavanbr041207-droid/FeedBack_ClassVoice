@@ -22,3 +22,10 @@ Added: sign-in sessions stored in the database (spring-session-jdbc, Flyway V9),
 out of the database (in-memory flash manager and transient store), logout also removes the SESSION cookie, Neon-friendly connection
 pool settings, Dockerfile out-of-memory exit flag, Render region in render.yaml, rewritten DEPLOY.md with limits re-checked on 2026-12-04.
 Run on a real PostgreSQL 16 in the agent sandbox: migrations V1-V9, setup, logins, demo data, student submit, import, reset flow.
+
+## S-13B Appearance backend (2026-12-05) — IMPLEMENTED — NOT VERIFIED <!-- s13b-recorded -->
+Added for the front-end design pass: migration V10 (table appearance_settings, one row, defaults seeded, CHECK rules), Appearance and
+AppearanceService (strict allow-list, cached, never throws), AdminAppearanceController at /admin/appearance (main admin only: save, reset,
+audit APPEARANCE_CHANGED and APPEARANCE_RESET), global model attribute "appearance" on every page including login, public pages and the error page.
+No template, CSS or JavaScript touched (front-end owns those). Run on PostgreSQL 16 here: save, 17 bad values and 10 missing fields rejected,
+no-CSRF 403, reset, teacher and student 403, anonymous to login.

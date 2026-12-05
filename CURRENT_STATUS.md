@@ -1,7 +1,7 @@
-# Current status — 2026-12-04
+# Current status — 2026-12-05
 
-Session S-12 (online deployment). S-01 to S-11: tests pass (owner-run, S-11 on 2026-12-01).
-Written in S-12: database sessions (V9), temporary passwords and unconfirmed answers kept out of the database, pool settings for Neon,
-Dockerfile and render.yaml tweaks, new DEPLOY.md. Checked by agent on real PostgreSQL 16.15 (migrations V1-V9 and main flows).
-NOT TESTED: the new JUnit tests (owner to run ./scripts/check.sh), spring-session-jdbc itself, Docker build, Neon, Render, phone QR scan.
-Next: owner runs check.sh, then follows DEPLOY.md steps 1 to 6 (GitHub, Neon, Render, setup, phone test). Then S-13 design, S-14 push notifications.
+S-01 to S-11 built, tests pass (owner-run). S-12 deployed: the app is live on Render (free) with a Neon database since 2026-12-04.
+Owner has NOT yet confirmed online: admin created and sign-in, phone QR scan, restart keeps sign-in, backup/restore on PostgreSQL.
+S-13 (design) is in progress by the front-end agent (templates and static files only).
+S-13B (appearance backend) written by the backend agent: IMPLEMENTED — NOT VERIFIED until the owner runs ./scripts/check.sh.
+Next: owner applies the S-13B patch and runs check.sh; front end delivers admin/appearance.html; one deploy to Render and an online test.
