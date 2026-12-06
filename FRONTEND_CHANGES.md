@@ -123,3 +123,8 @@ Known gaps
 - /admin/appearance returns 404 until the backend request is implemented; the dashboard tile links to it.
 - Pages not converted: none left with the old header. Some list pages not checked in a browser one by one (same markup pattern).
 - With no logo uploaded only the name shows.
+
+## Delivery 3.1 — 2026-12-05 (one-line fix, requested by the backend agent)
+- static/js/theme.js: fallback palette changed from '2' to '1' so it equals the backend default code `1|cream|glass|60|classic|match|110|7|sweep|open`. The fallback is used only if the appearance meta is missing or invalid.
+- Note for the owner: the seeded default is palette 1 (Burgundy + Sky). The look approved in the previews was palette 2 (Burgundy + Pista). After deploy, the main admin can choose palette 2 once on the Appearance page, or the backend can seed 2.
+Backend files touched: none. Only static/js/theme.js and FRONTEND_CHANGES.md changed.

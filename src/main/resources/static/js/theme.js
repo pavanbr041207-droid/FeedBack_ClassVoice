@@ -2,7 +2,7 @@
    on <html> before the first paint. External file because CSP forbids inline scripts. Safe values only. */
 (function () {
   var keys = ['pal', 'bg', 'style', 'glass', 'corners', 'buttons', 'text', 'font', 'hover', 'layout'];
-  var def = ['2', 'cream', 'glass', '60', 'classic', 'match', '110', '7', 'sweep', 'open'];
+  var def = ['1', 'cream', 'glass', '60', 'classic', 'match', '110', '7', 'sweep', 'open'];
   var m = document.querySelector('meta[name="appearance"]');
   var v = ((m && m.getAttribute('content')) || '').split('|');
   var d = document.documentElement;
