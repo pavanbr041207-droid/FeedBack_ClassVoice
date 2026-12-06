@@ -21,3 +21,4 @@ S-13B (2026-12-05): new AppearanceTest (13 tests; two skip until the front end d
 S-12 online (owner-run 2026-12-05): deployed on Render + Neon; admin, feedback session, phone QR scan and submit worked; redeploy of bd0cae3 worked.
 S-12 online (owner-run 2026-12-05): Render + Neon live; admin, session, phone QR scan, submit OK; redeploy of bd0cae3 OK; sign-in survived the redeploy (database sessions verified).
 S-13 D3 applied; check.sh passed (owner-run, 2026-12-05); backend verified on PostgreSQL with Appearance page.
+S-13 D3 applied; check.sh passed (owner-run, 2026-12-05); backend verified on PostgreSQL with Appearance page.
