@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Error · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('Error')}"></head>
 <body>
   <main class="card">
-    <div class="brand">ClassVoice</div>
-    <h1>Something went wrong</h1>
-    <p class="muted">This page is not available.</p>
-    <p><a class="btn btn-secondary small" href="/login">Back to sign in</a></p>
+    <header class="page-top">
+      <div class="lockup"><div class="lockup-text"><div class="eyebrow">Teacher feedback</div><div class="brand">ClassVoice</div></div></div>
+      <div class="topbar"><h1>Something went wrong</h1></div>
+    </header>
+    <p class="lede">This page is not available. Please go back and try again, or return to sign in.</p>
+    <p class="actions"><a class="btn btn-secondary small" href="#" data-back>&larr; Go back</a> <a class="btn btn-secondary small" href="/login">Back to sign in</a></p>
   </main>
 </body>
 </html>

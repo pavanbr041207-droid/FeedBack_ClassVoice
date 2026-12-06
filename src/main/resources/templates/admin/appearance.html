@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Appearance')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('Appearance')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+    <p class="lede">Choose how ClassVoice looks for everyone: colours, text size, corners, fonts and page layout. Try anything on the right first. Nothing changes for other people until you press Apply.</p>
+    <div class="msg ok" th:if="${param.saved}">Appearance saved. It now applies to every page.</div>
+    <div class="msg ok" th:if="${param.reset}">Appearance reset to the default look.</div>
+    <div class="msg error" th:if="${param.error}">That choice could not be saved. Please pick from the options shown.</div>
+
+    <div class="ap-grid">
+      <div>
+        <form id="apForm" class="ap-form" th:action="@{/admin/appearance}" method="post" autocomplete="off">
+          <fieldset><legend>Colour combination</legend>
+            <div class="ap-pals">
+          <label class="ap-pal" title="Burgundy + Sky"><input type="radio" name="palette" value="1" data-name="Burgundy + Sky" th:checked="${appearance.palette == 1}"><span class="sr">Burgundy + Sky</span><span class="swatches" data-sw="1"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Burgundy + Pista"><input type="radio" name="palette" value="2" data-name="Burgundy + Pista" th:checked="${appearance.palette == 2}"><span class="sr">Burgundy + Pista</span><span class="swatches" data-sw="2"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Burgundy + Gold"><input type="radio" name="palette" value="3" data-name="Burgundy + Gold" th:checked="${appearance.palette == 3}"><span class="sr">Burgundy + Gold</span><span class="swatches" data-sw="3"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Burgundy + Powder"><input type="radio" name="palette" value="4" data-name="Burgundy + Powder" th:checked="${appearance.palette == 4}"><span class="sr">Burgundy + Powder</span><span class="swatches" data-sw="4"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Wine + Ice Blue"><input type="radio" name="palette" value="5" data-name="Wine + Ice Blue" th:checked="${appearance.palette == 5}"><span class="sr">Wine + Ice Blue</span><span class="swatches" data-sw="5"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Mulberry + Champagne"><input type="radio" name="palette" value="6" data-name="Mulberry + Champagne" th:checked="${appearance.palette == 6}"><span class="sr">Mulberry + Champagne</span><span class="swatches" data-sw="6"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Navy + Gold"><input type="radio" name="palette" value="7" data-name="Navy + Gold" th:checked="${appearance.palette == 7}"><span class="sr">Navy + Gold</span><span class="swatches" data-sw="7"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Navy + Pista"><input type="radio" name="palette" value="8" data-name="Navy + Pista" th:checked="${appearance.palette == 8}"><span class="sr">Navy + Pista</span><span class="swatches" data-sw="8"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Oxford Blue + Rose Gold"><input type="radio" name="palette" value="9" data-name="Oxford Blue + Rose Gold" th:checked="${appearance.palette == 9}"><span class="sr">Oxford Blue + Rose Gold</span><span class="swatches" data-sw="9"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Charcoal + Copper"><input type="radio" name="palette" value="10" data-name="Charcoal + Copper" th:checked="${appearance.palette == 10}"><span class="sr">Charcoal + Copper</span><span class="swatches" data-sw="10"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Ink + Saffron"><input type="radio" name="palette" value="11" data-name="Ink + Saffron" th:checked="${appearance.palette == 11}"><span class="sr">Ink + Saffron</span><span class="swatches" data-sw="11"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Terracotta + Sand"><input type="radio" name="palette" value="12" data-name="Terracotta + Sand" th:checked="${appearance.palette == 12}"><span class="sr">Terracotta + Sand</span><span class="swatches" data-sw="12"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Chocolate + Peach"><input type="radio" name="palette" value="13" data-name="Chocolate + Peach" th:checked="${appearance.palette == 13}"><span class="sr">Chocolate + Peach</span><span class="swatches" data-sw="13"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Slate + Coral"><input type="radio" name="palette" value="14" data-name="Slate + Coral" th:checked="${appearance.palette == 14}"><span class="sr">Slate + Coral</span><span class="swatches" data-sw="14"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Prussian + Lemon"><input type="radio" name="palette" value="15" data-name="Prussian + Lemon" th:checked="${appearance.palette == 15}"><span class="sr">Prussian + Lemon</span><span class="swatches" data-sw="15"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Oxblood + Blush"><input type="radio" name="palette" value="16" data-name="Oxblood + Blush" th:checked="${appearance.palette == 16}"><span class="sr">Oxblood + Blush</span><span class="swatches" data-sw="16"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Steel Blue + Amber"><input type="radio" name="palette" value="17" data-name="Steel Blue + Amber" th:checked="${appearance.palette == 17}"><span class="sr">Steel Blue + Amber</span><span class="swatches" data-sw="17"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Graphite + Sky"><input type="radio" name="palette" value="18" data-name="Graphite + Sky" th:checked="${appearance.palette == 18}"><span class="sr">Graphite + Sky</span><span class="swatches" data-sw="18"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Brick + Powder Blue"><input type="radio" name="palette" value="19" data-name="Brick + Powder Blue" th:checked="${appearance.palette == 19}"><span class="sr">Brick + Powder Blue</span><span class="swatches" data-sw="19"><i></i><i></i><i></i><i></i><i></i></span></label>
+          <label class="ap-pal" title="Cocoa + Pista"><input type="radio" name="palette" value="20" data-name="Cocoa + Pista" th:checked="${appearance.palette == 20}"><span class="sr">Cocoa + Pista</span><span class="swatches" data-sw="20"><i></i><i></i><i></i><i></i><i></i></span></label>
+            </div>
+            <p class="muted" id="apPalName"></p>
+          </fieldset>
+          <fieldset><legend>Page background</legend><div class="ap-seg">
+          <label><input type="radio" name="bg" value="cream" th:checked="${appearance.bg == 'cream'}">Cream</label>
+          <label><input type="radio" name="bg" value="tint" th:checked="${appearance.bg == 'tint'}">Palette tint</label>
+          </div></fieldset>
+          <fieldset><legend>Style</legend><div class="ap-seg">
+          <label><input type="radio" name="style" value="solid" th:checked="${appearance.style == 'solid'}">Solid</label>
+          <label><input type="radio" name="style" value="glass" th:checked="${appearance.style == 'glass'}">Liquid glass</label>
+          </div></fieldset>
+          <fieldset><legend>Liquid glass amount</legend>
+            <div class="ap-range"><input type="range" name="glass" min="0" max="100" step="5" th:value="${appearance.glass}" aria-label="Liquid glass amount"><output id="apGlassOut"></output></div>
+          </fieldset>
+          <fieldset><legend>Corners</legend><div class="ap-seg">
+          <label><input type="radio" name="corners" value="sharp" th:checked="${appearance.corners == 'sharp'}">Sharp</label>
+          <label><input type="radio" name="corners" value="classic" th:checked="${appearance.corners == 'classic'}">Classic</label>
+          <label><input type="radio" name="corners" value="soft" th:checked="${appearance.corners == 'soft'}">Soft</label>
+          </div></fieldset>
+          <fieldset><legend>Button shape</legend><div class="ap-seg">
+          <label><input type="radio" name="buttons" value="match" th:checked="${appearance.buttons == 'match'}">Match corners</label>
+          <label><input type="radio" name="buttons" value="pill" th:checked="${appearance.buttons == 'pill'}">Pills</label>
+          </div></fieldset>
+          <fieldset><legend>Text size</legend>
+            <div class="ap-range"><input type="range" name="textSize" min="90" max="135" step="5" th:value="${appearance.textSize}" aria-label="Text size"><output id="apTextOut"></output></div>
+          </fieldset>
+          <fieldset><legend>Fonts</legend>
+            <select name="font" aria-label="Fonts">
+          <option value="1" th:selected="${appearance.font == 1}">Classic book (Georgia)</option>
+          <option value="2" th:selected="${appearance.font == 2}">Apple New York + SF</option>
+          <option value="3" th:selected="${appearance.font == 3}">Editorial Palatino</option>
+          <option value="4" th:selected="${appearance.font == 4}">Friendly rounded</option>
+          <option value="5" th:selected="${appearance.font == 5}">Modern sans</option>
+          <option value="6" th:selected="${appearance.font == 6}">Charter</option>
+          <option value="7" th:selected="${appearance.font == 7}">Fashion Didot + Avenir</option>
+          <option value="8" th:selected="${appearance.font == 8}">Humanist (Optima)</option>
+            </select>
+          </fieldset>
+          <fieldset><legend>Hover animation</legend>
+            <select name="hover" aria-label="Hover animation">
+          <option value="sweep" th:selected="${appearance.hover == 'sweep'}">Fill sweeps left to right</option>
+          <option value="rise" th:selected="${appearance.hover == 'rise'}">Fill rises from the bottom</option>
+          <option value="fade" th:selected="${appearance.hover == 'fade'}">Soft colour fade</option>
+          <option value="lift" th:selected="${appearance.hover == 'lift'}">Lift with shadow</option>
+          <option value="line" th:selected="${appearance.hover == 'line'}">Underline slides in</option>
+          <option value="pop" th:selected="${appearance.hover == 'pop'}">Pop (grows slightly)</option>
+            </select>
+          </fieldset>
+          <fieldset><legend>Page layout</legend><div class="ap-seg">
+          <label><input type="radio" name="layout" value="open" th:checked="${appearance.layout == 'open'}">Open page</label>
+          <label><input type="radio" name="layout" value="boxed" th:checked="${appearance.layout == 'boxed'}">Boxed card</label>
+          </div>
+            <p class="muted">Open page uses the whole screen with no big white box. Boxed shows each page inside a card.</p>
+          </fieldset>
+          <div class="ap-actions"><button type="submit">Apply to all pages</button></div>
+        </form>
+        <form th:action="@{/admin/appearance/reset}" method="post">
+          <button class="ghost" type="submit">Reset to default look</button>
+        </form>
+      </div>
+
+      <aside id="apPreview" class="ap-preview" aria-label="Live preview"
+             th:attr="data-pal=${appearance.palette},data-bg=${appearance.bg},data-style=${appearance.style},data-glass=${appearance.glass},data-corners=${appearance.corners},data-buttons=${appearance.buttons},data-text=${appearance.textSize},data-font=${appearance.font},data-hover=${appearance.hover},data-layout=${appearance.layout}">
+        <div class="page-top">
+          <div class="lockup"><div class="lockup-text"><div class="eyebrow">ClassVoice</div><div class="brand" th:text="${collegeName}">Your College</div></div></div>
+          <div class="topbar"><h1>Preview</h1></div>
+        </div>
+        <div class="ap-body">
+          <div class="stats"><div class="stat"><span class="stat-n">128</span><span class="stat-l">Active students</span></div><div class="stat"><span class="stat-n">14</span><span class="stat-l">Active teachers</span></div></div>
+          <div class="nav-grid"><span class="nav-tile"><span class="nav-title">Students</span><span class="nav-desc">Records, import and export</span></span></div>
+          <div class="notice">Your feedback is confidential, not anonymous.</div>
+          <div class="row"><span class="btn">Primary</span><span class="btn btn-secondary">Secondary</span><span class="btn btn-secondary">Hover me</span></div>
+          <div class="q"><div class="q-text">The teacher explains concepts clearly <span class="req">*</span></div>
+            <div class="choices"><span class="choice">1</span><span class="choice">2</span><span class="choice">3</span><span class="choice">4</span><span class="choice">5</span></div></div>
+          <label for="apSample">Sample text box</label>
+          <input id="apSample" class="in" type="text" placeholder="Type here: white box, black text">
+        </div>
+      </aside>
+    </div>
+    <script src="/js/appearance.js" defer></script>
+  </main>
+</body>
+</html>

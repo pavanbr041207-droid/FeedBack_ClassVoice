@@ -4,6 +4,7 @@
 <body>
   <main class="card">
     <header th:replace="~{fragments/base :: top('Not open yet')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/login}">&larr; Back to sign in</a></p>
 
     <div class="msg big">This feedback session has not opened yet.</div>
     <p th:text="${s.title}">Title</p>

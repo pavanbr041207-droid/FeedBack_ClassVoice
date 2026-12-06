@@ -87,3 +87,39 @@ Owner feedback applied. Only static/css/classvoice.css changed.
 Backend files touched: none. New/deleted files: none beyond Delivery 2.
 Checks: th:/name=/csrf unchanged (templates identical to Delivery 2); hover states tested in a browser on the real CSS; contrast table in contrast3.txt (lowest 4.6:1). check.sh NOT RUN on this change.
 Known gaps: unchanged from Delivery 2 (17 old-header pages, some back links, phone table cards).
+
+## Delivery 3 + Appearance front end — 2026-12-05 (cumulative; supersedes Delivery 2 and 2.1 patches)
+Baseline: ClassVoice_handoff.zip (S-12 state). Backend NOT touched. The Appearance page needs the backend in BACKEND_REQUEST_APPEARANCE.md; everything else works without it (falls back to the default look).
+
+BUG FIXES
+- Link-styled buttons (Edit, header Notifications/Password) lost their hover fill because a rule that removed link underlines also removed the fill, so hover text vanished. All buttons now share one hover system (--sw fill colour, --hc text colour).
+- Ghost and danger button fix from 2.1 kept; small buttons stay auto width.
+
+DELIVERY 3
+- 13 admin and account pages, register-teacher, setup and error now use the shared header (logo left, bigger college name, Home/Notifications/Password/Sign out) and the shared head fragment: academic years, departments (3), sections (2), semesters (2), subjects (2), settings, password, register-teacher. Their old logo/brand/title lines were replaced by the fragments; same data shown.
+- Back links ("Go back" / "Back to sign in") on confirm-delete, credentials, confirm, ended, not-started, notfound, unavailable, error.
+- Error page: calmer wording, Go back + Back to sign in.
+- Tables become labelled cards on phones (ui.js adds data-label from the column headings; CSS stacks the rows). Desktop unchanged.
+
+APPEARANCE (admin chooses the look for everyone)
+- NEW templates/admin/appearance.html: studio with 20 palettes (5 colour chips each), page background, style, glass amount, corners, button shape, text size, fonts, hover animation, page layout; live preview; Apply and Reset. Form fields: palette, bg, style, glass, corners, buttons, textSize, font, hover, layout (POST /admin/appearance, POST /admin/appearance/reset).
+- NEW static/js/theme.js: tiny blocking script, reads <meta name="appearance"> and sets data-* attributes on <html> before first paint (CSP forbids inline scripts). NEW static/js/appearance.js: live preview.
+- classvoice.css: theme layer (20 palettes, glass steps, text sizes, 8 fonts, 6 hover animations, corners, pill buttons, open vs boxed layout, swatches). Open layout = whole page, no big white box; boxed = old card look.
+- Inputs and text areas: white box, black text, grey placeholder.
+- fragments/base.html: <meta name="appearance" content="${appearance?.code}"> and theme.js. admin/home.html: "Appearance" tile (links to /admin/appearance, which exists only after the backend is applied).
+- Default look (no saved choice): palette 2 Burgundy + Pista, cream, liquid glass 60, Classic corners, buttons match, text 110%, font 7, sweep, open layout.
+
+Changed files: see the patch list. New files: admin/appearance.html, js/theme.js, js/appearance.js. Backend files touched: none.
+
+Checks run
+- th: expressions: pages converted to the fragments show "removed 4, added 2" (css href, logo if, logo src, brand text replaced by head and top fragments); form name= attributes unchanged on every page (only meta names moved into the fragment); _csrf unchanged.
+- 140 test-asserted strings: none lost. All changed templates balanced. Every class has CSS. No inline style, inline script or event-handler attributes in any changed template (CSP safe).
+- All 20 palettes pass contrast: white on main 4.5+, dark text on accent 4.5+, accent on deep 3+ (palette_contrast.txt).
+- Hover tested in a browser on header, link-button, table and form buttons for all 6 animations: text stays readable.
+- Screenshots 390x844, 844x390, 768x1024, 1366x768: login, admin, teacher, departments list, appearance, error, feedback form. No sideways scroll. Rendered from static previews of the real templates (sample data); th:class and th:if are not evaluated there.
+- NOT RUN: ./scripts/check.sh, real Apple fonts, print preview, the live admin page (needs backend).
+
+Known gaps
+- /admin/appearance returns 404 until the backend request is implemented; the dashboard tile links to it.
+- Pages not converted: none left with the old header. Some list pages not checked in a browser one by one (same markup pattern).
+- With no logo uploaded only the name shows.

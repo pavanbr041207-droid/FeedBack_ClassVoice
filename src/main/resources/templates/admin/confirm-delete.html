@@ -4,6 +4,7 @@
 <body>
   <main class="card">
     <header th:replace="~{fragments/base :: top('Confirm delete')}"></header>
+    <p><a class="btn btn-secondary small" href="#" data-back>&larr; Go back</a></p>
 
     <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
     <p>You are about to delete <strong th:text="${target}">Name</strong>.</p>

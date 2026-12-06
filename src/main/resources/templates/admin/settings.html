@@ -1,16 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College settings · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('College settings')}"></head>
 <body>
   <main class="card wide">
-    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
-    <div class="brand" th:text="${collegeName}">College</div>
-    <h1>College name and logo</h1>
+    <header th:replace="~{fragments/base :: top('College name and logo')}"></header>
     <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
 
     <div class="msg ok" th:if="${param.saved}">College name saved.</div>

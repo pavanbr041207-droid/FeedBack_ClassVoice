@@ -4,6 +4,7 @@
 <body>
   <main class="card">
     <header th:replace="~{fragments/base :: top('Session ended')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/login}">&larr; Back to sign in</a></p>
 
     <div class="msg error big">Session Ended! You are late.</div>
     <p class="muted" th:text="${s.title}">Title</p>

@@ -4,6 +4,7 @@
 <body>
   <main class="card">
     <header th:replace="~{fragments/base :: top('Session not found')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/login}">&larr; Back to sign in</a></p>
 
     <div class="msg error big">We could not find that feedback session.</div>
     <p>Check the link or QR code, or ask your teacher for a new one.</p>

@@ -48,6 +48,28 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // 4. Tables become cards on phones: label each cell with its column heading (CSS does the rest)
+  document.querySelectorAll('.table-wrap').forEach(function (w) {
+    var t = w.querySelector('table'), hs = t && t.querySelectorAll('thead th');
+    if (!t || !hs || !hs.length) { return; }
+    var names = Array.prototype.map.call(hs, function (h) { return h.textContent.trim(); });
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      var i = 0;
+      Array.prototype.forEach.call(tr.children, function (td) {
+        td.setAttribute('data-label', td.colSpan > 1 ? '' : (names[i] || ''));
+        i += td.colSpan || 1;
+      });
+    });
+    w.classList.add('stack');
+  });
+
+  // 5. "Go back" links: return to the previous page of this site
+  document.querySelectorAll('a[data-back]').forEach(function (a) {
+    var ref = document.referrer, same = ref && ref.indexOf(location.origin) === 0;
+    a.setAttribute('href', same ? ref : '/');
+    a.addEventListener('click', function (e) { if (same && history.length > 1) { e.preventDefault(); history.back(); } });
+  });
+
   // 3. Copy-link tick (share.js does the copying)
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {

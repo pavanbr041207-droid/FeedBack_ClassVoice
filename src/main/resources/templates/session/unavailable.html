@@ -4,6 +4,7 @@
 <body>
   <main class="card">
     <header th:replace="~{fragments/base :: top('Session unavailable')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/login}">&larr; Back to sign in</a></p>
 
     <div class="msg error big">This feedback session has been cancelled.</div>
     <p>It no longer accepts responses. Please contact your teacher if you think this is a mistake.</p>

@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>First-time setup · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('First-time setup')}"></head>
 <body>
   <main class="card">
-    <div class="brand">ClassVoice</div>
-    <h1>Create the College Admin</h1>
+    <header class="page-top">
+      <div class="lockup"><div class="lockup-text"><div class="eyebrow">Teacher feedback</div><div class="brand">ClassVoice</div></div></div>
+      <div class="topbar"><h1>Create the College Admin</h1></div>
+    </header>
     <p class="muted">One-time setup. Needs the setup token from the server environment.</p>
 
     <form th:action="@{/setup}" th:object="${form}" method="post" autocomplete="off">

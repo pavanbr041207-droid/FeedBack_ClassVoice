@@ -1,16 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Academic year · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('Academic year')}"></head>
 <body>
   <main class="card wide">
-    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
-    <div class="brand" th:text="${collegeName}">College</div>
-    <h1>Academic year</h1>
+    <header th:replace="~{fragments/base :: top('Academic year')}"></header>
     <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
     <form th:action="${editing} ? @{/admin/academic-years/{id}(id=${id})} : @{/admin/academic-years}" th:object="${form}" method="post">
       <label for="label">Label (for example 2026-27)</label>

@@ -1,16 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Semester · ClassVoice</title>
-  <link rel="stylesheet" th:href="@{/css/classvoice.css}">
-</head>
+<head th:replace="~{fragments/base :: head('Semester')}"></head>
 <body>
   <main class="card wide">
-    <img class="logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
-    <div class="brand" th:text="${collegeName}">College</div>
-    <h1>Semester</h1>
+    <header th:replace="~{fragments/base :: top('Semester')}"></header>
     <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
     <p class="muted" th:if="${#lists.isEmpty(years)}">There is no active academic year. <a th:href="@{/admin/academic-years/new}">Create one first.</a></p>
     <form th:action="${editing} ? @{/admin/semesters/{id}(id=${id})} : @{/admin/semesters}" th:object="${form}" method="post">

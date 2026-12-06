@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#6D1F2F">
   <title th:text="${title} + ' · ClassVoice'">ClassVoice</title>
+  <meta name="appearance" th:content="${appearance?.code}">
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" th:href="@{/css/classvoice.css}">
   <script defer src="/js/ui.js"></script>
 </head>
