@@ -128,3 +128,13 @@ Known gaps
 - static/js/theme.js: fallback palette changed from '2' to '1' so it equals the backend default code `1|cream|glass|60|classic|match|110|7|sweep|open`. The fallback is used only if the appearance meta is missing or invalid.
 - Note for the owner: the seeded default is palette 1 (Burgundy + Sky). The look approved in the previews was palette 2 (Burgundy + Pista). After deploy, the main admin can choose palette 2 once on the Appearance page, or the backend can seed 2.
 Backend files touched: none. Only static/js/theme.js and FRONTEND_CHANGES.md changed.
+
+## Delivery 4 — 2026-12-05: "My own colours" (20 custom templates)
+Needs backend request #2 (BACKEND_REQUEST_CUSTOM_COLOURS.md). Safe to deploy BEFORE the backend: the new section is wrapped in th:if="${customPalettes != null}" and stays hidden; the 20 built-in palettes keep working.
+Changed files
+- templates/admin/appearance.html: custom-palette radios (palette values 21 to 40, shown only for filled slots) and a new "My own colours" section: 20 slots, five empty colour boxes, colour wheel, brightness, hex box, readability check, Make readable, name, Save to slot, Empty slot. Form fields: slot, name, main, accent, deep, soft, tint (POST /admin/appearance/custom and /custom/delete). Messages from ?customSaved, ?customDeleted, ?customError.
+- static/js/theme.js: understands the 15-segment code (palette|bg|style|glass|corners|buttons|textSize|font|hover|layout|main|accent|deep|soft|tint). Palettes 21 to 40 are applied as CSS variables (allowed by CSP). Broken or missing custom colours fall back to palette 1. Fallback palette still 1. Exposes window.CVTheme for the admin page.
+- static/js/appearance.js: live preview of custom colours, swatch dots from data attributes, the colour studio (wheel, boxes, readability check, Make readable).
+- static/css/classvoice.css: studio styles.
+New files: none. Backend files touched: none.
+Checks: template balanced, no inline style or handlers (CSP), theme.js tested in a browser with 10-segment, 15-segment custom, broken colours, junk, slot 41 and built-in codes (all behave); studio tested: slot load, wheel, Make readable fixes all three contrast checks, empty save blocked, hidden fields filled on submit, preview recolours, choosing a built-in palette clears custom colours. NOT RUN: check.sh, the real page with backend data.

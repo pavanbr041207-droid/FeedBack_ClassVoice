@@ -37,6 +37,19 @@
           <label class="ap-pal" title="Cocoa + Pista"><input type="radio" name="palette" value="20" data-name="Cocoa + Pista" th:checked="${appearance.palette == 20}"><span class="sr">Cocoa + Pista</span><span class="swatches" data-sw="20"><i></i><i></i><i></i><i></i><i></i></span></label>
             </div>
             <p class="muted" id="apPalName"></p>
+            <div th:if="${customPalettes != null}">
+              <p class="muted"><strong>My own colours</strong> (made below)</p>
+              <div class="ap-pals">
+                <th:block th:each="cp : ${customPalettes}">
+                  <label class="ap-pal" th:if="${cp.main != null and cp.accent != null}" th:title="${'Custom ' + cp.slot}">
+                    <input type="radio" name="palette" th:value="${20 + cp.slot}" th:checked="${appearance.palette == 20 + cp.slot}"
+                           th:attr="data-name=${'Custom ' + cp.slot + ' ' + cp.name},data-main=${cp.main},data-accent=${cp.accent},data-deep=${cp.deep},data-soft=${cp.soft},data-tint=${cp.tint}">
+                    <span class="sr" th:text="${'Custom ' + cp.slot}">Custom</span>
+                    <span class="swatches" data-dots><i></i><i></i><i></i><i></i><i></i></span>
+                  </label>
+                </th:block>
+              </div>
+            </div>
           </fieldset>
           <fieldset><legend>Page background</legend><div class="ap-seg">
           <label><input type="radio" name="bg" value="cream" th:checked="${appearance.bg == 'cream'}">Cream</label>
@@ -114,6 +127,53 @@
         </div>
       </aside>
     </div>
+    <section class="ap-custom" th:if="${customPalettes != null}">
+      <h2>My own colours</h2>
+      <p class="lede">Make your own colour template. Pick a slot, fill the boxes with the colour wheel, check readability, and save. Then choose it under "My own colours" above and press Apply to use it on every page. You have 20 slots.</p>
+      <div class="msg ok" th:if="${param.customSaved}">Colours saved to the slot. Now choose them above and press Apply.</div>
+      <div class="msg ok" th:if="${param.customDeleted}">Slot emptied.</div>
+      <div class="msg error" th:if="${param.customError}">Those colours could not be saved. Fill Main and Accent and press Make readable.</div>
+      <h3>1. Pick a slot</h3>
+      <div class="cc-slots" id="ccSlots">
+        <th:block th:each="cp : ${customPalettes}">
+          <button type="button" class="ghost small cc-slot"
+                  th:attr="data-slot=${cp.slot},data-name=${cp.name},data-main=${cp.main},data-accent=${cp.accent},data-deep=${cp.deep},data-soft=${cp.soft},data-tint=${cp.tint}">
+            <span class="cc-num" th:text="${cp.slot}">1</span><span class="swatches" data-dots><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+        </th:block>
+      </div>
+      <div class="cc-grid">
+        <div>
+          <h3>2. Fill the five boxes</h3>
+          <div class="cc-boxes" id="ccBoxes" role="group" aria-label="Colour boxes"></div>
+          <div class="cc-wheelwrap"><div class="cc-wheel" id="ccWheel" role="slider" tabindex="0" aria-label="Colour wheel: hue and strength"><div class="cc-thumb" id="ccThumb"></div></div></div>
+          <label for="ccBr">Brightness</label>
+          <input type="range" id="ccBr" min="10" max="100" value="100">
+          <label for="ccHex">Or type the colour</label>
+          <input type="text" id="ccHex" maxlength="7" placeholder="#6D1F2F" spellcheck="false" autocomplete="off">
+        </div>
+        <div>
+          <h3>3. Check and save</h3>
+          <div class="cc-chk" id="ccChk"></div>
+          <div class="actions">
+            <button type="button" class="ghost small" id="ccFix">Make readable</button>
+            <button type="button" class="ghost small" id="ccClear">Empty all boxes</button>
+          </div>
+          <form id="ccForm" th:action="@{/admin/appearance/custom}" method="post" autocomplete="off">
+            <input type="hidden" name="slot" id="ccSlot" value="1">
+            <input type="hidden" name="main"><input type="hidden" name="accent"><input type="hidden" name="deep"><input type="hidden" name="soft"><input type="hidden" name="tint">
+            <label for="ccName">Template name (optional)</label>
+            <input type="text" id="ccName" name="name" maxlength="24" placeholder="For example: College blue" autocomplete="off">
+            <p class="field-error" id="ccMsg" role="alert"></p>
+            <button type="submit" id="ccSave">Save to this slot</button>
+          </form>
+          <form id="ccDel" th:action="@{/admin/appearance/custom/delete}" method="post">
+            <input type="hidden" name="slot" id="ccDelSlot" value="1">
+            <button type="submit" class="danger small">Empty this slot</button>
+          </form>
+        </div>
+      </div>
+    </section>
     <script src="/js/appearance.js" defer></script>
   </main>
 </body>

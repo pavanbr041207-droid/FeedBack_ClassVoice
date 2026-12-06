@@ -45,21 +45,27 @@ class AppearanceTest {
     private static final RequestPostProcessor TEACHER = user("t").roles("TEACHER");
     private static final RequestPostProcessor STUDENT = user("st").roles("STUDENT");
 
-    private static final String NEW_CODE = "7|tint|solid|35|soft|pill|120|3|lift|boxed";
+    private static final String NEW_CODE = "7|tint|solid|35|soft|pill|120|3|lift|boxed|||||";
 
     @Autowired MockMvc mvc;
     @Autowired AppearanceService service;
     @Autowired AuditLogRepository auditRepo;
     @Autowired JdbcTemplate jdbc;
 
+    private void clearCustomSlots() {
+        jdbc.update("update custom_palettes set name = null, main = null, accent = null, deep = null, soft = null, tint = null");
+    }
+
     @BeforeEach
     void setUp() {
+        clearCustomSlots();
         service.reset(null);
         auditRepo.deleteAll();
     }
 
     @AfterEach
     void restore() {
+        clearCustomSlots();
         service.reset(null);
         auditRepo.deleteAll();
     }
@@ -123,9 +129,9 @@ class AppearanceTest {
         String[][] bad = {
             {"palette", "21"}, {"palette", "0"}, {"palette", "abc"}, {"palette", "7.5"},
             {"glass", "57"}, {"glass", "105"}, {"glass", ""},
-            {"textSize", "89"}, {"textSize", "136"},
+            {"textSize", "89"}, {"textSize", "136"}, {"textSize", "185"},
             {"bg", "red"}, {"style", "x"}, {"corners", "x"}, {"buttons", "x"},
-            {"font", "9"}, {"hover", "x"}, {"layout", "x"},
+            {"font", "25"}, {"font", "0"}, {"palette", "41"}, {"hover", "x"}, {"layout", "x"},
             {"hover", "\"><script>alert(1)</script>"}
         };
         for (String[] pair : bad) {
@@ -169,7 +175,7 @@ class AppearanceTest {
         jdbc.update("delete from appearance_settings");
         service.clearCache();
         assertThat(service.get()).isEqualTo(Appearance.DEFAULTS);
-        assertThat(service.get().code()).isEqualTo("1|cream|glass|60|classic|match|110|7|sweep|open");
+        assertThat(service.get().code()).isEqualTo("1|cream|glass|60|classic|match|110|7|sweep|open|||||");
     }
 
     @Test
@@ -182,9 +188,13 @@ class AppearanceTest {
 
     @Test
     void theDatabaseItselfRefusesABadRow() {
-        assertThatThrownBy(() -> jdbc.update("update appearance_settings set palette = 21"))
+        assertThatThrownBy(() -> jdbc.update("update appearance_settings set palette = 41"))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> jdbc.update("update appearance_settings set glass = 57"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> jdbc.update("update appearance_settings set font = 25"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> jdbc.update("update appearance_settings set text_size = 185"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

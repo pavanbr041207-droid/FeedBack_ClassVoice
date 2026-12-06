@@ -7,6 +7,7 @@ import com.classvoice.service.UserService;
 import java.security.Principal;
 import java.util.Map;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +28,8 @@ public class AdminAppearanceController {
 
     /** The page reads the current values from the global model attribute "appearance". */
     @GetMapping
-    public String view() {
+    public String view(Model model) {
+        model.addAttribute("customPalettes", appearance.customPalettes());
         return "admin/appearance";
     }
 
@@ -52,6 +54,29 @@ public class AdminAppearanceController {
     public String reset(Principal principal) {
         appearance.reset(actorId(principal));
         return "redirect:/admin/appearance?reset";
+    }
+
+    /** Saves one custom colour slot. Any invalid or missing required value saves nothing. */
+    @PostMapping("/custom")
+    public String saveCustom(@RequestParam Map<String, String> params, Principal principal) {
+        try {
+            appearance.saveCustom(Integer.parseInt(required(params, "slot")), params.get("name"),
+                    required(params, "main"), required(params, "accent"), params.get("deep"), params.get("soft"),
+                    params.get("tint"), actorId(principal));
+        } catch (IllegalArgumentException e) {
+            return "redirect:/admin/appearance?customError";
+        }
+        return "redirect:/admin/appearance?customSaved";
+    }
+
+    @PostMapping("/custom/delete")
+    public String deleteCustom(@RequestParam Map<String, String> params, Principal principal) {
+        try {
+            appearance.deleteCustom(Integer.parseInt(required(params, "slot")), actorId(principal));
+        } catch (IllegalArgumentException e) {
+            return "redirect:/admin/appearance?customError";
+        }
+        return "redirect:/admin/appearance?customDeleted";
     }
 
     private static String required(Map<String, String> params, String name) {
