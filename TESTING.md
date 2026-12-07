@@ -22,3 +22,5 @@ S-12 online (owner-run 2026-12-05): deployed on Render + Neon; admin, feedback s
 S-12 online (owner-run 2026-12-05): Render + Neon live; admin, session, phone QR scan, submit OK; redeploy of bd0cae3 OK; sign-in survived the redeploy (database sessions verified).
 S-13 D3 applied; check.sh passed (owner-run, 2026-12-05); backend verified on PostgreSQL with Appearance page.
 S-13 D3 applied; check.sh passed (owner-run, 2026-12-05); backend verified on PostgreSQL with Appearance page.
+
+S-13C (2026-12-06): new CustomPaletteTest and an updated AppearanceTest (15-segment codes, wider ranges): NOT RUN by owner yet. Agent checks: javac (OK); migrations V10 and V11 on PostgreSQL 16.15 and on H2 (OK); 37 HTTP checks on a running app with the front-end D3 and D4 pages (save, 22 bad inputs, missing fields, CSRF, empty slot, palette 0/41, font and text limits, delete resets palette, private window sees the change, teacher/student 403, DB locks): all passed. NOT TESTED: Maven tests, sub-admin refusal (unit test only), how the page looks, Neon.

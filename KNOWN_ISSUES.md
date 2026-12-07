@@ -32,3 +32,5 @@
 26. Appearance settings (S-13B) are not included in the backup ZIP and are not touched by a restore. If the database is rebuilt, the look returns to the defaults until the admin chooses again.
 27. The admin/appearance page and the meta tag are front-end work: until that template is delivered, GET /admin/appearance has no page to show (the backend and tests are ready).
 16b. VERIFIED 2026-12-05: a redeploy on Render did not sign the owner out (database sessions work online). Cold start after 15 idle minutes takes 3 to 4 minutes.
+28. Custom colours (S-13C) are not in the backup ZIP and are not touched by a restore (same as issue 26).
+29. The server accepts font 1 to 24 and text size 90 to 180. A value the front end has no CSS for shows the base look; the Appearance page only offers what the front end built.

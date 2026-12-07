@@ -29,3 +29,9 @@ AppearanceService (strict allow-list, cached, never throws), AdminAppearanceCont
 audit APPEARANCE_CHANGED and APPEARANCE_RESET), global model attribute "appearance" on every page including login, public pages and the error page.
 No template, CSS or JavaScript touched (front-end owns those). Run on PostgreSQL 16 here: save, 17 bad values and 10 missing fields rejected,
 no-CSRF 403, reset, teacher and student 403, anonymous to login.
+
+## S-13C Custom colours, more fonts, larger text (2026-12-06) — IMPLEMENTED — NOT VERIFIED <!-- s13c-recorded -->
+Migration V11: table custom_palettes (20 slots, seeded empty), palette range widened to 1-40 (21-40 = custom slot), font range 1-24,
+text size 90-180. Appearance code is now always 15 segments. New endpoints POST /admin/appearance/custom and /custom/delete
+(main admin only), model attribute customPalettes on the Appearance page, readability rules (WCAG contrast, tolerance 0.05),
+audit CUSTOM_PALETTE_SAVED and CUSTOM_PALETTE_DELETED. Run on PostgreSQL 16 with the front-end D3 and D4 pages: 37 HTTP checks passed.
