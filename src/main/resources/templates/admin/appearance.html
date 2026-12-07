@@ -8,6 +8,9 @@
     <p class="lede">Choose how ClassVoice looks for everyone: colours, text size, corners, fonts and page layout. Try anything on the right first. Nothing changes for other people until you press Apply.</p>
     <div class="msg ok" th:if="${param.saved}">Appearance saved. It now applies to every page.</div>
     <div class="msg ok" th:if="${param.reset}">Appearance reset to the default look.</div>
+    <div class="msg ok" th:if="${param.customSaved}">Saved. Your colours are now in the template list below. Choose them and press Apply to use them everywhere.</div>
+    <div class="msg ok" th:if="${param.customDeleted}">Template deleted.</div>
+    <div class="msg error" th:if="${param.customError}">Those colours could not be saved. Fill Main and Accent and press Make readable.</div>
     <div class="msg error" th:if="${param.error}">That choice could not be saved. Please pick from the options shown.</div>
 
     <div class="ap-grid">
@@ -35,8 +38,44 @@
           <label class="ap-pal" title="Graphite + Sky"><input type="radio" name="palette" value="18" data-name="Graphite + Sky" th:checked="${appearance.palette == 18}"><span class="sr">Graphite + Sky</span><span class="swatches" data-sw="18"><i></i><i></i><i></i><i></i><i></i></span></label>
           <label class="ap-pal" title="Brick + Powder Blue"><input type="radio" name="palette" value="19" data-name="Brick + Powder Blue" th:checked="${appearance.palette == 19}"><span class="sr">Brick + Powder Blue</span><span class="swatches" data-sw="19"><i></i><i></i><i></i><i></i><i></i></span></label>
           <label class="ap-pal" title="Cocoa + Pista"><input type="radio" name="palette" value="20" data-name="Cocoa + Pista" th:checked="${appearance.palette == 20}"><span class="sr">Cocoa + Pista</span><span class="swatches" data-sw="20"><i></i><i></i><i></i><i></i><i></i></span></label>
+              <th:block th:if="${customPalettes != null}">
+                <th:block th:each="cp : ${customPalettes}">
+                  <div class="ap-wrap" th:if="${cp.main != null and cp.accent != null}">
+                    <label class="ap-pal" th:title="${'My colours ' + cp.slot}">
+                      <input type="radio" name="palette" th:value="${20 + cp.slot}" th:checked="${appearance.palette == 20 + cp.slot}"
+                             th:attr="data-name=${'My colours ' + cp.slot + ' ' + cp.name},data-slot=${cp.slot},data-cname=${cp.name},data-main=${cp.main},data-accent=${cp.accent},data-deep=${cp.deep},data-soft=${cp.soft},data-tint=${cp.tint}">
+                      <span class="sr" th:text="${'My colours ' + cp.slot}">My colours</span>
+                      <span class="swatches" data-dots><i></i><i></i><i></i><i></i><i></i></span>
+                    </label>
+                    <button type="button" class="ap-del" th:attr="data-slot=${cp.slot},aria-label=${'Delete my colours ' + cp.slot}">&times;</button>
+                  </div>
+                  <span th:if="${cp.main == null or cp.accent == null}" th:attr="data-empty-slot=${cp.slot}" hidden></span>
+                </th:block>
+                <button type="button" class="ap-pal ap-new" id="apNew">+ New colours</button>
+              </th:block>
             </div>
             <p class="muted" id="apPalName"></p>
+            <p class="muted" th:if="${customPalettes != null}">Tiles after number 20 are your own colours. Press <strong>+ New colours</strong> to make one with the colour wheel. It is added here automatically when you save. The &times; deletes your own template.</p>
+            <div class="ap-panel" id="ccPanel" th:if="${customPalettes != null}" hidden>
+              <h3>Your colours</h3>
+              <div class="cc-boxes" id="ccBoxes" role="group" aria-label="Colour boxes"></div>
+              <div class="cc-wheelwrap"><div class="cc-wheel" id="ccWheel" role="slider" tabindex="0" aria-label="Colour wheel: hue and strength"><div class="cc-thumb" id="ccThumb"></div></div></div>
+              <label for="ccBr">Brightness</label>
+              <input type="range" id="ccBr" min="10" max="100" value="100" form="ccForm">
+              <label for="ccHex">Or type the colour</label>
+              <input type="text" id="ccHex" maxlength="7" placeholder="#6D1F2F" spellcheck="false" autocomplete="off" form="ccForm">
+              <div class="cc-chk" id="ccChk"></div>
+              <div class="actions">
+                <button type="button" class="ghost small" id="ccFix">Make readable</button>
+                <button type="button" class="ghost small" id="ccClear">Empty all boxes</button>
+              </div>
+              <input type="hidden" name="slot" id="ccSlot" value="1" form="ccForm">
+              <input type="hidden" name="main" form="ccForm"><input type="hidden" name="accent" form="ccForm"><input type="hidden" name="deep" form="ccForm"><input type="hidden" name="soft" form="ccForm"><input type="hidden" name="tint" form="ccForm">
+              <label for="ccName">Template name (optional)</label>
+              <input type="text" id="ccName" name="name" maxlength="24" placeholder="For example: College blue" autocomplete="off" form="ccForm">
+              <p class="field-error" id="ccMsg" role="alert"></p>
+              <button type="submit" id="ccSave" form="ccForm">Save to my templates</button>
+            </div>
           </fieldset>
           <fieldset><legend>Page background</legend><div class="ap-seg">
           <label><input type="radio" name="bg" value="cream" th:checked="${appearance.bg == 'cream'}">Cream</label>
@@ -59,18 +98,34 @@
           <label><input type="radio" name="buttons" value="pill" th:checked="${appearance.buttons == 'pill'}">Pills</label>
           </div></fieldset>
           <fieldset><legend>Text size</legend>
-            <div class="ap-range"><input type="range" name="textSize" min="90" max="135" step="5" th:value="${appearance.textSize}" aria-label="Text size"><output id="apTextOut"></output></div>
+            <div class="ap-range"><input type="range" name="textSize" min="90" max="180" step="5" th:value="${appearance.textSize}" aria-label="Text size"><output id="apTextOut"></output></div>
           </fieldset>
           <fieldset><legend>Fonts</legend>
             <select name="font" aria-label="Fonts">
-          <option value="1" th:selected="${appearance.font == 1}">Classic book (Georgia)</option>
-          <option value="2" th:selected="${appearance.font == 2}">Apple New York + SF</option>
-          <option value="3" th:selected="${appearance.font == 3}">Editorial Palatino</option>
-          <option value="4" th:selected="${appearance.font == 4}">Friendly rounded</option>
-          <option value="5" th:selected="${appearance.font == 5}">Modern sans</option>
-          <option value="6" th:selected="${appearance.font == 6}">Charter</option>
-          <option value="7" th:selected="${appearance.font == 7}">Fashion Didot + Avenir</option>
-          <option value="8" th:selected="${appearance.font == 8}">Humanist (Optima)</option>
+          <option value="1" th:selected="${appearance.font == 1}">1. Classic book (Georgia)</option>
+          <option value="2" th:selected="${appearance.font == 2}">2. Apple New York + SF</option>
+          <option value="3" th:selected="${appearance.font == 3}">3. Editorial Palatino</option>
+          <option value="4" th:selected="${appearance.font == 4}">4. Friendly rounded</option>
+          <option value="5" th:selected="${appearance.font == 5}">5. Modern sans</option>
+          <option value="6" th:selected="${appearance.font == 6}">6. Charter</option>
+          <option value="7" th:selected="${appearance.font == 7}">7. Fashion Didot + Avenir</option>
+          <option value="8" th:selected="${appearance.font == 8}">8. Humanist (Optima)</option>
+          <option value="9" th:selected="${appearance.font == 9}">9. Baskerville + Gill Sans</option>
+          <option value="10" th:selected="${appearance.font == 10}">10. Garamond classic</option>
+          <option value="11" th:selected="${appearance.font == 11}">11. Bookman + system</option>
+          <option value="12" th:selected="${appearance.font == 12}">12. Times + Arial (traditional)</option>
+          <option value="13" th:selected="${appearance.font == 13}">13. Cambria + Calibri (office)</option>
+          <option value="14" th:selected="${appearance.font == 14}">14. Rockwell slab</option>
+          <option value="15" th:selected="${appearance.font == 15}">15. Trebuchet friendly</option>
+          <option value="16" th:selected="${appearance.font == 16}">16. Verdana (very readable)</option>
+          <option value="17" th:selected="${appearance.font == 17}">17. Segoe / Tahoma</option>
+          <option value="18" th:selected="${appearance.font == 18}">18. Avenir clean</option>
+          <option value="19" th:selected="${appearance.font == 19}">19. Helvetica classic</option>
+          <option value="20" th:selected="${appearance.font == 20}">20. Gill Sans British</option>
+          <option value="21" th:selected="${appearance.font == 21}">21. Futura geometric</option>
+          <option value="22" th:selected="${appearance.font == 22}">22. Bodoni + Gill Sans</option>
+          <option value="23" th:selected="${appearance.font == 23}">23. Tech monospace</option>
+          <option value="24" th:selected="${appearance.font == 24}">24. Typewriter</option>
             </select>
           </fieldset>
           <fieldset><legend>Hover animation</legend>
@@ -114,6 +169,8 @@
         </div>
       </aside>
     </div>
+    <form id="ccForm" th:if="${customPalettes != null}" th:action="@{/admin/appearance/custom}" method="post" autocomplete="off"></form>
+    <form id="ccDel" th:if="${customPalettes != null}" th:action="@{/admin/appearance/custom/delete}" method="post"><input type="hidden" name="slot" id="ccDelSlot" value="1"></form>
     <script src="/js/appearance.js" defer></script>
   </main>
 </body>

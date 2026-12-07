@@ -128,3 +128,24 @@ Known gaps
 - static/js/theme.js: fallback palette changed from '2' to '1' so it equals the backend default code `1|cream|glass|60|classic|match|110|7|sweep|open`. The fallback is used only if the appearance meta is missing or invalid.
 - Note for the owner: the seeded default is palette 1 (Burgundy + Sky). The look approved in the previews was palette 2 (Burgundy + Pista). After deploy, the main admin can choose palette 2 once on the Appearance page, or the backend can seed 2.
 Backend files touched: none. Only static/js/theme.js and FRONTEND_CHANGES.md changed.
+
+## Delivery 4 — 2026-12-05: "My own colours" (20 custom templates)
+Needs backend request #2 (BACKEND_REQUEST_CUSTOM_COLOURS.md). Safe to deploy BEFORE the backend: the new section is wrapped in th:if="${customPalettes != null}" and stays hidden; the 20 built-in palettes keep working.
+Changed files
+- templates/admin/appearance.html: custom-palette radios (palette values 21 to 40, shown only for filled slots) and a new "My own colours" section: 20 slots, five empty colour boxes, colour wheel, brightness, hex box, readability check, Make readable, name, Save to slot, Empty slot. Form fields: slot, name, main, accent, deep, soft, tint (POST /admin/appearance/custom and /custom/delete). Messages from ?customSaved, ?customDeleted, ?customError.
+- static/js/theme.js: understands the 15-segment code (palette|bg|style|glass|corners|buttons|textSize|font|hover|layout|main|accent|deep|soft|tint). Palettes 21 to 40 are applied as CSS variables (allowed by CSP). Broken or missing custom colours fall back to palette 1. Fallback palette still 1. Exposes window.CVTheme for the admin page.
+- static/js/appearance.js: live preview of custom colours, swatch dots from data attributes, the colour studio (wheel, boxes, readability check, Make readable).
+- static/css/classvoice.css: studio styles.
+New files: none. Backend files touched: none.
+Checks: template balanced, no inline style or handlers (CSP), theme.js tested in a browser with 10-segment, 15-segment custom, broken colours, junk, slot 41 and built-in codes (all behave); studio tested: slot load, wheel, Make readable fixes all three contrast checks, empty save blocked, hidden fields filled on submit, preview recolours, choosing a built-in palette clears custom colours. NOT RUN: check.sh, the real page with backend data.
+
+## Delivery 5 — 2026-12-06 (cumulative; replaces the Delivery 4 patch)
+Owner requests: colour wheel and custom templates live INSIDE the template list (no separate section), custom templates can be deleted, saved ones appear in the list automatically, more fonts, larger text sizes. Backend S-13C confirmed: fonts 1 to 24, textSize 90 to 180, custom colours endpoints.
+Changed files
+- templates/admin/appearance.html: the 20 built-in palette tiles are followed by the owner's own template tiles in the SAME grid (palette values 21 to 40), each with a delete cross (two taps: "Delete?" then delete), and a "+ New colours" tile. The colour studio (five boxes, wheel, brightness, hex, readability check, Make readable, name, Save) opens in place under the list when a custom tile or "+ New colours" is chosen, and closes when a built-in palette is chosen. The old separate "My own colours" section is gone. Font list now has 24 options; text size slider goes to 180. Studio inputs use the form="ccForm" attribute so the big Apply form and the small save/delete forms stay separate.
+- static/js/appearance.js: studio moved to the in-list panel; "+ New" picks the first empty slot (page marks empty slots with data-empty-slot); delete; Enter in the colour box cannot submit Apply; after a save the new tile is selected automatically (slot kept in sessionStorage); preview is not cleared while editing.
+- static/css/classvoice.css: fonts 9 to 24 (system stacks; availability depends on the device), text sizes 140 to 180, tile/delete/panel styles; on wide screens the page scrolls normally and the preview stays in view.
+- static/js/theme.js unchanged from Delivery 4 (15-segment code, palettes 21 to 40).
+New files: none. Backend files touched: none.
+Checks: 180% text on 390x844, 360x640, 844x390 and 768x1024, open and boxed layouts: the page never scrolls sideways; wide tables scroll inside their own box and become cards on phones. Studio tested in a browser (new, edit, delete, switch to built-in, Enter key, auto-select after save). NOT RUN: check.sh, live page with backend data, real device fonts.
+Known gap: built-in palettes cannot be deleted (only the owner's own templates).
