@@ -35,3 +35,10 @@ Migration V11: table custom_palettes (20 slots, seeded empty), palette range wid
 text size 90-180. Appearance code is now always 15 segments. New endpoints POST /admin/appearance/custom and /custom/delete
 (main admin only), model attribute customPalettes on the Appearance page, readability rules (WCAG contrast, tolerance 0.05),
 audit CUSTOM_PALETTE_SAVED and CUSTOM_PALETTE_DELETED. Run on PostgreSQL 16 with the front-end D3 and D4 pages: 37 HTTP checks passed.
+
+## S-13D Instant delete, whole-class tools, shared temporary password (2026-12-08) — IMPLEMENTED — NOT VERIFIED <!-- s13d-recorded -->
+Student and teacher lists: Delete is one click (row slides out, 5-second Undo, no typing, no reload; static/js/instant-delete.js).
+New /admin/bulk pages (main admin only): delete a whole class, a whole semester, or a department's teachers (teachers with feedback
+sessions are skipped); new temporary passwords for a class, semester or department, either different for each (one-time CSV with
+username, name, temporary password) or the same for everyone. Student import can use one shared temporary password.
+Run on PostgreSQL 16 with real HTTP checks (44) and a simulated-browser check of the script (17): all passed.

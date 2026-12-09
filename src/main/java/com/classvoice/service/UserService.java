@@ -73,8 +73,14 @@ public class UserService {
     /** Sets a new random temporary password, forces a change at next login, ends any active session. Returns it once. */
     @Transactional
     public String resetPassword(Long userId) {
+        return resetPassword(userId, null);
+    }
+
+    /** Same as above, but with a chosen temporary password (a shared one for a class). Null means random. */
+    @Transactional
+    public String resetPassword(Long userId, String chosen) {
         User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User"));
-        String temp = TempPassword.generate();
+        String temp = chosen != null ? chosen : TempPassword.generate();
         user.setPasswordHash(encoder.encode(temp));
         user.setMustChangePassword(true);
         user.setActiveSessionToken(null);

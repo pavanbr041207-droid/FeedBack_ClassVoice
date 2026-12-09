@@ -4,7 +4,9 @@ import com.classvoice.domain.Section;
 import com.classvoice.domain.Student;
 import com.classvoice.service.CsvUtil;
 import com.classvoice.service.DepartmentService;
+import com.classvoice.service.BulkAccountService;
 import com.classvoice.service.FieldValidationException;
+import com.classvoice.service.NotFoundException;
 import com.classvoice.service.SectionService;
 import com.classvoice.service.StudentData;
 import com.classvoice.service.StudentImportService;
@@ -96,6 +98,24 @@ public class AdminStudentController {
         return model.containsAttribute("cred") ? "admin/credentials" : "redirect:/admin/students";
     }
 
+    /** One click, no typing: used by the slide-out Delete button (JavaScript sends X-Requested-With: fetch). */
+    @PostMapping(value = "/{id}/delete-now", headers = "X-Requested-With=fetch")
+    public ResponseEntity<Void> deleteNowAjax(@PathVariable Long id, Principal principal) {
+        try {
+            service.deleteNow(actors.id(principal), id);
+        } catch (NotFoundException e) {
+            // already gone: the row can disappear
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Same without JavaScript: delete, then back to the list. */
+    @PostMapping("/{id}/delete-now")
+    public String deleteNow(@PathVariable Long id, Principal principal) {
+        service.deleteNow(actors.id(principal), id);
+        return "redirect:/admin/students?deleted";
+    }
+
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("form", new StudentForm(service.get(id)));
@@ -179,12 +199,25 @@ public class AdminStudentController {
 
     @PostMapping("/import")
     public String importFile(@RequestParam("file") MultipartFile file, Principal principal, Model model,
-                             HttpSession session) throws IOException {
+                             HttpSession session,
+                             @RequestParam(value = "tempMode", defaultValue = "different") String tempMode,
+                             @RequestParam(value = "sharedPassword", required = false) String sharedPassword)
+            throws IOException {
         if (file.isEmpty()) {
             model.addAttribute("error", "Choose a CSV file first.");
             return "admin/students/import";
         }
-        StudentImportService.Result result = importer.importCsv(actors.id(principal), file.getBytes());
+        boolean same = "same".equals(tempMode);
+        String shared = null;
+        if (same) {
+            shared = BulkAccountService.checkShared(sharedPassword);
+            if (shared == null) {
+                model.addAttribute("error", "For the same temporary password, type one of 10 to 100 characters.");
+                return "admin/students/import";
+            }
+        }
+        StudentImportService.Result result = importer.importCsv(actors.id(principal), file.getBytes(), shared);
+        model.addAttribute("sharedMode", same);
         transientStore.remove(session.getAttribute(IMPORT_ATTR));
         session.setAttribute(IMPORT_ATTR, transientStore.put(result));
         model.addAttribute("result", result);

@@ -8,9 +8,12 @@
 
     <div class="msg ok" th:if="${param.updated}">Student updated.</div>
     <div class="msg ok" th:if="${param.deleted}">Student deleted.</div>
+    <div class="msg ok" th:if="${param.bulkDeleted}" th:text="${param.bulkDeleted[0]} + ' students deleted.'">Students deleted.</div>
     <p class="actions">
       <a class="btn btn-primary" th:href="@{/admin/students/new}">Add student</a>
       <a class="btn btn-secondary" th:href="@{/admin/students/import}">Import CSV</a>
+      <a th:if="${mainAdmin}" class="btn btn-secondary" th:href="@{/admin/bulk/students/delete}">Delete a class</a>
+      <a th:if="${mainAdmin}" class="btn btn-secondary" th:href="@{/admin/bulk/students/reset}">New passwords for a class</a>
       <a class="btn btn-secondary" th:href="@{/admin/students/export.csv}">Export CSV</a>
     </p>
     <form class="filter-row" th:action="@{/admin/students}" method="get">
@@ -49,12 +52,13 @@
               <form class="inline" th:action="@{/admin/students/{id}/reset-password(id=${s.id})}" method="post">
                 <button class="ghost small" type="submit">Reset password</button>
               </form>
-              <a th:if="${mainAdmin}" class="btn btn-secondary small" th:href="@{/admin/students/{id}/delete(id=${s.id})}">Delete</a>
+              <form th:if="${mainAdmin}" class="inline instant-delete" th:action="@{/admin/students/{id}/delete-now(id=${s.id})}" method="post" th:attr="data-label=${s.usn}"><button class="btn btn-secondary small" type="submit">Delete</button></form>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
   </main>
+  <script src="/js/instant-delete.js" defer></script>
 </body>
 </html>

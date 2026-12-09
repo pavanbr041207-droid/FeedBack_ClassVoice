@@ -12,6 +12,12 @@
     <div class="msg ok" th:if="${param.reactivated}">Teacher reactivated.</div>
     <div class="msg ok" th:if="${param.updated}">Teacher updated.</div>
     <div class="msg ok" th:if="${param.deleted}">Teacher deleted.</div>
+    <div class="msg ok" th:if="${param.bulkDeleted}" th:text="${param.bulkDeleted[0]} + ' teachers deleted.' + (${param.skipped != null and param.skipped[0] != '0'} ? ' ' + ${param.skipped[0]} + ' skipped because they have feedback sessions (suspend them instead).' : '')">Teachers deleted.</div>
+    <div class="msg error" th:if="${param.cannotDelete}">This teacher has feedback sessions, so deleting would erase past reports. Suspend the account instead.</div>
+    <p class="actions" th:if="${mainAdmin}">
+      <a class="btn btn-secondary" th:href="@{/admin/bulk/teachers/delete}">Delete a department's teachers</a>
+      <a class="btn btn-secondary" th:href="@{/admin/bulk/teachers/reset}">New passwords for a department</a>
+    </p>
     <div class="msg error" th:if="${problem}" th:text="${problem}">Problem</div>
     <p class="muted" th:if="${#lists.isEmpty(items)}">No teachers have registered yet.</p>
     <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
@@ -31,12 +37,13 @@
               <form class="inline" th:if="${t.status.name() == 'ACTIVE'}" th:action="@{/admin/teachers/{id}/suspend(id=${t.id})}" method="post"><button class="ghost small danger" type="submit">Suspend</button></form>
               <form class="inline" th:if="${t.status.name() == 'DISABLED'}" th:action="@{/admin/teachers/{id}/reactivate(id=${t.id})}" method="post"><button class="ghost small" type="submit">Reactivate</button></form>
               <form class="inline" th:if="${t.status.name() == 'ACTIVE' or t.status.name() == 'DISABLED'}" th:action="@{/admin/teachers/{id}/reset-password(id=${t.id})}" method="post"><button class="ghost small" type="submit">Reset password</button></form>
-              <a th:if="${mainAdmin}" class="btn btn-secondary small" th:href="@{/admin/teachers/{id}/delete(id=${t.id})}">Delete</a>
+              <form th:if="${mainAdmin}" class="inline instant-delete" th:action="@{/admin/teachers/{id}/delete-now(id=${t.id})}" method="post" th:attr="data-label=${t.username}"><button class="btn btn-secondary small" type="submit">Delete</button></form>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
   </main>
+  <script src="/js/instant-delete.js" defer></script>
 </body>
 </html>

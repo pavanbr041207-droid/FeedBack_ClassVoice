@@ -60,3 +60,6 @@ Status: **NOT DEPLOYED.** Written from the providers' own documentation, re-chec
 | `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE` | `true` |
 | `CLASSVOICE_MAIL_FROM` | the sender address shown to students |
 Students only get email if the admin has entered their address. Passwords are never sent by email.
+
+## Faster sign-in on the free instance
+Password hashing is the slowest thing on the free Render instance. For a class of about 50 students signing in and choosing passwords, set this in Render, Environment, before the session: `CLASSVOICE_BCRYPT_STRENGTH` = `10` (default is 12). Existing passwords keep working. Ask students to start in two or three groups, and open the site 10 minutes early so it is awake.

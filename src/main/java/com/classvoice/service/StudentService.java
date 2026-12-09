@@ -73,6 +73,14 @@ public class StudentService {
         if (confirm == null || !confirm.trim().equalsIgnoreCase(usn)) {
             throw new FieldValidationException("confirm", "Type the USN exactly to confirm");
         }
+        deleteNow(actor, id);
+    }
+
+    /** Deletes the student and every link to them without asking for the USN (the admin screen already decided). */
+    @Transactional
+    public void deleteNow(Long actor, Long id) {
+        Student s = get(id);
+        String usn = s.getUsn();
         Long userId = s.getUser().getId();
         String username = s.getUser().getUsername();
         mappings.deleteByStudentId(s.getId());
@@ -105,6 +113,12 @@ public class StudentService {
     /** Creates the login account and the student record. The temporary password is returned once and never stored. */
     @Transactional
     public Created create(Long actor, StudentData d) {
+        return create(actor, d, null);
+    }
+
+    /** Same as create, but with a chosen temporary password (the shared one for a whole import). Null means random. */
+    @Transactional
+    public Created create(Long actor, StudentData d, String chosenPassword) {
         String usn = checkUsn(d.usn());
         Section section = section(d.sectionId());
         if (!section.isActive()) {
@@ -112,7 +126,7 @@ public class StudentService {
         }
         String name = checkName(d.fullName());
         checkOptional(d);
-        String temp = TempPassword.generate();
+        String temp = chosenPassword != null ? chosenPassword : TempPassword.generate();
         User user;
         try {
             user = userService.createUser(usn, temp, name, RoleName.STUDENT, UserStatus.ACTIVE, true,

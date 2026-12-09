@@ -12,6 +12,7 @@
     </div>
     <div th:if="${!#lists.isEmpty(result.successes)}">
       <h2>Imported</h2>
+      <p class="msg ok" th:if="${sharedMode}">Everyone has the same temporary password you chose. They sign in with their USN and that password, then choose their own.</p>
       <p>Temporary passwords are shown only on this page and in the one-time download. Hand them to students privately.</p>
       <p class="actions"><a class="btn btn-primary small" th:href="@{/admin/students/import/credentials.csv}">Download credentials (one time)</a></p>
       <div class="table-wrap"><table>

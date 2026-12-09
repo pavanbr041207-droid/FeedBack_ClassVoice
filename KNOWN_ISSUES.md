@@ -34,3 +34,7 @@
 16b. VERIFIED 2026-12-05: a redeploy on Render did not sign the owner out (database sessions work online). Cold start after 15 idle minutes takes 3 to 4 minutes.
 28. Custom colours (S-13C) are not in the backup ZIP and are not touched by a restore (same as issue 26).
 29. The server accepts font 1 to 24 and text size 90 to 180. A value the front end has no CSS for shows the base look; the Appearance page only offers what the front end built.
+30. A shared temporary password lets anyone who knows it and a classmate's USN sign in as that classmate until that classmate changes it (they could lock them out or submit their feedback). Use it only for a group you trust; for the real rollout use different passwords.
+31. Bulk delete cannot be undone. The 5-second Undo exists only for the single-row Delete. Export CSV first when in doubt.
+32. On the free Render instance password hashing at strength 12 is slow (about 2.5 s each, estimated). Set CLASSVOICE_BCRYPT_STRENGTH=10 in Render before a big import or a class sign-in session. Existing passwords keep working.
+33. Not built: teacher CSV import, student self-editing of their own data, accepting a universal password next to an individual one.

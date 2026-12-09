@@ -84,6 +84,11 @@ public class StudentImportService {
     }
 
     public Result importCsv(Long actor, byte[] bytes) {
+        return importCsv(actor, bytes, null);
+    }
+
+    /** sharedPassword null: every student gets a different random temporary password. Otherwise all get that one. */
+    public Result importCsv(Long actor, byte[] bytes, String sharedPassword) {
         List<Success> ok = new ArrayList<>();
         List<Failure> bad = new ArrayList<>();
         List<List<String>> rows = CsvUtil.parse(new String(bytes, StandardCharsets.UTF_8));
@@ -116,7 +121,7 @@ public class StudentImportService {
             String usn = cell(cells, col, "usn");
             try {
                 StudentData data = parseRow(cells, col);
-                StudentService.Created created = students.create(actor, data);
+                StudentService.Created created = students.create(actor, data, sharedPassword);
                 ok.add(new Success(rowNo, created.student().getUsn(), created.student().getFullName(),
                         created.temporaryPassword()));
             } catch (FieldValidationException e) {

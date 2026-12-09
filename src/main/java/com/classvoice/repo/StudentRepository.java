@@ -24,6 +24,14 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
             + "order by d.code asc, u.username asc")
     List<Student> searchByDepartment(@Param("departmentId") Long departmentId, @Param("q") String q);
 
+    @Query("select s from Student s join fetch s.user u join fetch s.section sec join fetch sec.department d "
+            + "join fetch sec.semester m join fetch m.academicYear y where sec.id = :sectionId order by u.username asc")
+    List<Student> findAllInSection(@Param("sectionId") Long sectionId);
+
+    @Query("select s from Student s join fetch s.user u join fetch s.section sec join fetch sec.department d "
+            + "join fetch sec.semester m join fetch m.academicYear y where m.id = :semesterId order by u.username asc")
+    List<Student> findAllInSemester(@Param("semesterId") Long semesterId);
+
     @Query("select count(s) from Student s join s.user u where s.section.id = :sectionId and u.status = com.classvoice.domain.UserStatus.ACTIVE")
     long countActiveInSection(@Param("sectionId") Long sectionId);
 

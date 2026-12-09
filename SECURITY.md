@@ -17,3 +17,6 @@ ended by any password or status change, backup only for the main admin, written 
 
 ## Sessions in the database (S-12)
 The sessions table holds the session id, the username and the serialized sign-in. It never holds temporary passwords or unconfirmed feedback answers (kept in memory only, D-029). Protect the database credentials as before.
+
+## Shared temporary passwords and bulk tools (S-13D)
+Bulk delete and bulk reset are main-admin only, need a CSRF token, and are audited (STUDENTS_BULK_DELETED, TEACHERS_BULK_DELETED, PASSWORDS_BULK_RESET plus one entry per account). A shared temporary password is stored per account as an ordinary BCrypt hash like any other and is shown once, on the result page only. The one-time CSV lives in memory, never in the sessions table.

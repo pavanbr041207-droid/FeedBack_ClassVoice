@@ -5,6 +5,10 @@ import com.classvoice.service.DepartmentService;
 import com.classvoice.service.FieldValidationException;
 import com.classvoice.service.TeacherService;
 import java.security.Principal;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import com.classvoice.service.NotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -56,6 +60,29 @@ public class AdminTeacherController {
             return "admin/teachers/form";
         }
         return "redirect:/admin/teachers?updated";
+    }
+
+    /** One click, no typing: used by the slide-out Delete button. A teacher with sessions is refused (409). */
+    @PostMapping(value = "/{id}/delete-now", headers = "X-Requested-With=fetch")
+    public ResponseEntity<String> deleteNowAjax(@PathVariable Long id, Principal principal) {
+        try {
+            service.deleteNow(actors.id(principal), id);
+        } catch (NotFoundException e) {
+            // already gone: the row can disappear
+        } catch (FieldValidationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/delete-now")
+    public String deleteNow(@PathVariable Long id, Principal principal) {
+        try {
+            service.deleteNow(actors.id(principal), id);
+        } catch (FieldValidationException e) {
+            return "redirect:/admin/teachers?cannotDelete";
+        }
+        return "redirect:/admin/teachers?deleted";
     }
 
     @GetMapping("/{id}/delete")

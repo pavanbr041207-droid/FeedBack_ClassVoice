@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('New temporary passwords')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('New temporary passwords')}"></header>
+    <p><a class="btn btn-secondary small" th:href="${students} ? @{/admin/students} : @{/admin/teachers}">&larr; Back</a></p>
+    <h2>Passwords changed</h2>
+    <p class="muted" th:if="${result.count == 0}">Nobody was changed: there were no active accounts there.</p>
+    <div th:if="${result.count > 0}">
+      <div class="msg ok"><strong th:text="${result.count}">40</strong> accounts now have a new temporary password.</div>
+      <div th:if="${result.shared}">
+        <p>Everyone has the same temporary password:</p>
+        <p><code th:text="${result.sharedPassword}">password</code></p>
+        <p class="muted">Share it with the group. Each person signs in with their own username and this password, then chooses a password of their own. This page will not show it again.</p>
+      </div>
+      <div th:unless="${result.shared}">
+        <p>Temporary passwords are shown only on this page and in the one-time download. Share them privately.</p>
+        <p class="actions" th:if="${canDownload}"><a class="btn btn-primary small" th:href="@{/admin/bulk/credentials.csv}">Download username, name and password (one time)</a></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Name</th><th>Temporary password</th></tr></thead>
+            <tbody><tr th:each="c : ${result.credentials}"><td th:text="${c.username}">usn</td><td th:text="${c.name}">name</td><td><code th:text="${c.temporaryPassword}">pw</code></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

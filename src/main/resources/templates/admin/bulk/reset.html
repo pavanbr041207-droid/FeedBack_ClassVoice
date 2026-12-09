@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('New temporary passwords')}"></head>
+<body>
+  <main class="card wide">
+    <header th:replace="~{fragments/base :: top('New temporary passwords')}"></header>
+    <p><a class="btn btn-secondary small" th:href="${students} ? @{/admin/students} : @{/admin/teachers}">&larr; Back</a></p>
+    <h2 th:text="${students} ? 'New temporary passwords for a class or semester' : 'New temporary passwords for a department'">Passwords</h2>
+    <div class="msg error" th:if="${param.error}">Choose a class or a semester first.</div>
+    <div class="msg error" th:if="${error}" th:text="${error}">Error</div>
+
+    <form class="filter-row" th:if="${students}" th:action="@{/admin/bulk/students/reset}" method="get">
+      <div>
+        <label for="sectionId">A class (section)</label>
+        <select id="sectionId" name="sectionId">
+          <option value="">- choose -</option>
+          <option th:each="s : ${sections}" th:value="${s.id}"
+                  th:text="${s.department.code} + ' · ' + ${s.semester.academicYear.label} + ' · Semester ' + ${s.semester.semesterNumber} + ' · Section ' + ${s.name}"
+                  th:selected="${selectedSectionId != null and selectedSectionId == s.id}"></option>
+        </select>
+      </div>
+      <div>
+        <label for="semesterId">or a whole semester</label>
+        <select id="semesterId" name="semesterId">
+          <option value="">- choose -</option>
+          <option th:each="m : ${semesters}" th:value="${m.id}"
+                  th:text="${m.academicYear.label} + ' · Semester ' + ${m.semesterNumber}"
+                  th:selected="${selectedSemesterId != null and selectedSemesterId == m.id}"></option>
+        </select>
+      </div>
+      <button class="ghost small" type="submit">Show</button>
+    </form>
+
+    <form class="filter-row" th:unless="${students}" th:action="@{/admin/bulk/teachers/reset}" method="get">
+      <div>
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+          <option value="">All departments</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code} + ' · ' + ${d.name}"
+                  th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}"></option>
+        </select>
+      </div>
+      <button class="ghost small" type="submit">Show</button>
+    </form>
+
+    <div th:if="${chosen}">
+      <p class="muted" th:if="${count == 0}">Nobody found there.</p>
+      <div th:if="${count > 0}">
+        <div class="msg error">
+          <strong th:text="${count}">40</strong>
+          <span th:text="${students} ? ' students get a new temporary password.' : ' teachers get a new temporary password.'">get a new temporary password.</span>
+          Their old passwords stop working at once. Only active accounts are changed.
+        </div>
+        <ul>
+          <li th:each="p : ${preview}" th:text="${p}">1AB23CS001 · Name</li>
+          <li class="muted" th:if="${count > #lists.size(preview)}" th:text="'... and ' + ${count - #lists.size(preview)} + ' more'">and more</li>
+        </ul>
+        <form th:action="@{/admin/bulk/{k}/reset(k=${kind})}" method="post">
+          <input type="hidden" name="sectionId" th:if="${selectedSectionId != null}" th:value="${selectedSectionId}">
+          <input type="hidden" name="semesterId" th:if="${selectedSemesterId != null}" th:value="${selectedSemesterId}">
+          <input type="hidden" name="departmentId" th:if="${selectedDepartmentId != null}" th:value="${selectedDepartmentId}">
+          <p><label><input type="radio" name="mode" value="different" checked> A different password for each (you get a one-time CSV to share)</label></p>
+          <p><label><input type="radio" name="mode" value="same"> The same password for everyone (nothing to export)</label></p>
+          <label for="sharedPassword">The shared password (only for "the same", 10 to 100 characters)</label>
+          <input id="sharedPassword" name="sharedPassword" type="text" autocomplete="off" maxlength="100">
+          <p class="muted">Everyone must choose their own password the first time they sign in. A shared password lets anyone who knows it and a classmate's USN sign in as that classmate until they change it, so use it only for a group you trust.</p>
+          <button class="danger" type="submit" th:text="'Yes, change ' + ${count} + ' passwords'">Yes, change passwords</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

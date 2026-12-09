@@ -35,7 +35,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/s/*", "/s/*/qr.png").permitAll()
                 .requestMatchers(HttpMethod.POST, "/s/*/review", "/s/*/submit").hasRole("STUDENT")
                 .requestMatchers("/admin/admins/**", "/admin/investigations/**", "/admin/audit", "/admin/settings/**",
-                        "/admin/appearance/**", "/admin/backup/**", "/admin/dev/**", "/admin/students/*/delete", "/admin/teachers/*/delete")
+                        "/admin/appearance/**", "/admin/backup/**", "/admin/dev/**", "/admin/students/*/delete", "/admin/teachers/*/delete",
+                        "/admin/students/*/delete-now", "/admin/teachers/*/delete-now", "/admin/bulk/**")
                     .hasRole("MAIN_ADMIN")
                 .requestMatchers("/admin/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/teacher/**").hasRole("TEACHER")

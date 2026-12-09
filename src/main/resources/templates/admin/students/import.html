@@ -13,6 +13,14 @@
     <form th:action="@{/admin/students/import(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
       <label for="file">CSV file</label>
       <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      <fieldset>
+        <legend>Temporary passwords</legend>
+        <p><label><input type="radio" name="tempMode" value="different" checked> A different password for each student (you can download them once)</label></p>
+        <p><label><input type="radio" name="tempMode" value="same"> The same password for everyone</label></p>
+        <label for="sharedPassword">The shared password (only for "the same", 10 to 100 characters)</label>
+        <input id="sharedPassword" name="sharedPassword" type="text" autocomplete="off" maxlength="100">
+        <p class="muted">Everyone chooses their own password at first sign-in. With a shared password, anyone who knows it and a classmate's USN can sign in as that classmate until they change it: use it only for a group you trust.</p>
+      </fieldset>
       <button type="submit">Import</button>
     </form>
   </main>

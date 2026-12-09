@@ -11,6 +11,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     java.util.List<User> findByRole_NameOrderByUsernameAsc(String roleName);
 
+    java.util.List<User> findByRole_NameAndDepartment_IdOrderByUsernameAsc(String roleName, Long departmentId);
+
     java.util.List<User> findByRole_NameAndStatusOrderByUsernameAsc(String roleName, com.classvoice.domain.UserStatus status);
 
     long countByRole_NameAndStatus(String roleName, com.classvoice.domain.UserStatus status);

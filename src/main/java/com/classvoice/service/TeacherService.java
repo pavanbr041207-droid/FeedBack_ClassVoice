@@ -116,6 +116,19 @@ public class TeacherService {
         if (confirm == null || !confirm.trim().equalsIgnoreCase(t.getUsername())) {
             throw new FieldValidationException("confirm", "Type the username exactly to confirm");
         }
+        deleteNow(actor, id);
+    }
+
+    /** True when the teacher owns feedback sessions (such a teacher can only be suspended, not deleted). */
+    @Transactional(readOnly = true)
+    public boolean hasSessions(Long id) {
+        return sessionRepo.existsByTeacher_Id(id);
+    }
+
+    /** Deletes the teacher account without asking for the username. Still refused when feedback sessions exist. */
+    @Transactional
+    public void deleteNow(Long actor, Long id) {
+        User t = get(id);
         if (sessionRepo.existsByTeacher_Id(id)) {
             throw new FieldValidationException("confirm",
                     "This teacher has feedback sessions, so deleting would erase past reports. Suspend the account instead.");
