@@ -699,3 +699,20 @@ input[type=text], input[type=password], input[type=file], input[type=date], inpu
 .ap-panel input[type=range] { width: 100%; min-height: 40px; accent-color: var(--primary); }
 .ap-panel input[type=text] { margin-bottom: 6px; }
 .ap-panel .actions { margin: 8px 0 4px; }
+
+/* ---------- S-13D: bulk tools, instant delete (toast, sliding row), fieldsets, radio labels ---------- */
+[hidden] { display: none !important; }  /* a hidden table row must stay hidden even when rows are shown as cards */
+#cv-toasts { bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)) !important; }
+#cv-toasts > div {
+  background: var(--primary-deep) !important; color: #fff !important; border: 1px solid var(--accent) !important; border-left-width: 4px !important;
+  border-radius: var(--radius) !important; font-family: var(--body) !important; font-size: calc(.95rem * var(--t)) !important;
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.55) !important;
+}
+#cv-toasts > div button { width: auto !important; min-height: 40px !important; margin: 0 !important; padding: 0 12px !important; color: var(--accent) !important; background: none !important; border: 0 !important; box-shadow: none !important; text-decoration: underline !important; font-weight: 700 !important; }
+#cv-toasts > div button:hover { transform: none !important; color: #fff !important; }
+.card form:not(.ap-form) fieldset { margin: 18px 0; padding: 14px 18px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+.card form:not(.ap-form) legend { padding: 0 8px; font-family: var(--head); font-weight: var(--hw); font-size: calc(1.15rem * var(--t)); color: var(--primary); }
+label:has(> input[type="radio"]), label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; color: var(--ink); font-size: calc(1rem * var(--t)); font-weight: 400; cursor: pointer; }
+label:has(> input[type="radio"]) input, label:has(> input[type="checkbox"]) input { margin-top: .3em; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.card ul:not(.notes):not(.checklist):not(.plan):not(.links):not(.texts) { padding-left: 1.3em; }

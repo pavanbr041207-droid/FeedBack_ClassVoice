@@ -149,3 +149,12 @@ Changed files
 New files: none. Backend files touched: none.
 Checks: 180% text on 390x844, 360x640, 844x390 and 768x1024, open and boxed layouts: the page never scrolls sideways; wide tables scroll inside their own box and become cards on phones. Studio tested in a browser (new, edit, delete, switch to built-in, Enter key, auto-select after save). NOT RUN: check.sh, live page with backend data, real device fonts.
 Known gap: built-in palettes cannot be deleted (only the owner's own templates).
+
+## Delivery 6 — 2026-12-07: styling for the backend S-13D files (CSS only)
+Backend S-13D (ClassVoice_S13D_patch.zip) added bulk delete/reset pages, instant delete and the temporary-password fieldset. I changed NONE of their files (templates, instant-delete.js, Java). They already use the shared head and header, so the Appearance theme reaches them. Kept exactly: form class instant-delete, data-label, the script tag, field names tempMode, sharedPassword, sectionId, semesterId, departmentId, mode, and every th:action.
+Changed file: static/css/classvoice.css only.
+- Toast and Undo from instant-delete.js restyled (deep main colour, accent edge, theme font and text size, safe-area aware) with CSS overrides, so their script stays untouched.
+- BUG FIX: a table row hidden by the script stayed visible as an empty card on phones, because "display: block" on rows overrode the hidden attribute. Added [hidden] { display: none !important }.
+- Fieldset and legend styled (Temporary passwords box); radio and checkbox labels shown as normal readable lines; monospace code for temporary passwords that wraps; list indent.
+Checks: browser test on the students list with the real instant-delete.js at 1366, 390 and 844x390: row slides out, toast shows, Undo restores, no sideways scroll, no overflow at 90% and 180% text on the list, bulk delete, bulk reset, result and import pages. Static preview with sample rows (th: attributes are not evaluated there). NOT RUN: check.sh, the real bulk flow with data.
+Backend files touched: none.
