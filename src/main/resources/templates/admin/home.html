@@ -2,65 +2,117 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('College Admin dashboard')}"></head>
 <body>
-  <main class="card wide home">
-    <header th:replace="~{fragments/base :: top('College Admin dashboard')}"></header>
-    <p class="lede">Set up your college, manage people and run teacher feedback sessions from one place.</p>
-    <p class="muted">Signed in as <span class="pill" th:text="${username}">user</span>
-      <span class="pill" th:text="${mainAdmin} ? 'Main admin' : 'Limited admin'">level</span></p>
+  <main class="card wide home dash">
+    <header th:replace="~{fragments/base :: top('Institutional Overview')}"></header>
+
+    <div class="page-intro">
+      <p class="lede">Manage your institution, academic structure and feedback operations.</p>
+      <p class="muted who">Signed in as <span class="pill" th:text="${username}">user</span>
+        <span class="pill" th:text="${mainAdmin} ? 'Main admin' : 'Limited admin'">level</span></p>
+    </div>
+
     <div class="notice" th:if="${departmentCount == 0}">
       <strong>Start here:</strong> no departments exist yet, so teachers cannot register and students cannot be added.
       <a class="btn btn-primary small" th:href="@{/admin/departments}">Set up departments</a>
     </div>
-    <div th:unless="${checklistDone}">
-      <h2>Getting started</h2>
-      <ul class="checklist">
-        <li th:each="s : ${checklist}"><span class="tick" th:text="${s.done} ? '&#10003;' : '&#9675;'">o</span>
-          <a th:href="@{${s.url}}" th:text="${s.label}" th:classappend="${s.done} ? 'done' : ''">Step</a></li>
-      </ul>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="stat-n" th:text="${activeStudents}">0</span><span class="stat-l">Active students</span></div>
-      <div class="stat"><span class="stat-n" th:text="${activeTeachers}">0</span><span class="stat-l">Active teachers</span></div>
-      <div class="stat"><span class="stat-n" th:text="${pendingTeachers}">0</span><span class="stat-l">Teachers awaiting approval</span></div>
-      <div class="stat"><span class="stat-n" th:text="${activeSessions}">0</span><span class="stat-l">Feedback sessions open now</span></div>
+
+    <!-- Real counts from the server -->
+    <div class="stats stats-4">
+      <a class="stat stat-link" th:href="@{/admin/students}"><span class="stat-n" th:text="${activeStudents}">0</span><span class="stat-l">Active students</span></a>
+      <a class="stat stat-link" th:href="@{/admin/teachers}"><span class="stat-n" th:text="${activeTeachers}">0</span><span class="stat-l">Active teachers</span></a>
+      <a class="stat stat-link" th:href="@{/admin/teachers}"><span class="stat-n" th:text="${pendingTeachers}">0</span><span class="stat-l">Teachers awaiting approval</span></a>
+      <a class="stat stat-link" th:href="@{/admin/sessions}"><span class="stat-n" th:text="${activeSessions}">0</span><span class="stat-l">Feedback sessions open now</span></a>
     </div>
 
-    <h2>People</h2>
-    <div class="nav-grid">
-      <a class="nav-tile" th:href="@{/admin/students}"><span class="nav-title">Students</span><span class="nav-desc">Records, import and export</span></a>
-      <a class="nav-tile" th:href="@{/admin/teachers}"><span class="nav-title">Teachers and approvals</span><span class="nav-desc">Approve, edit, suspend, reset passwords</span></a>
-      <a class="nav-tile" th:href="@{/admin/assignments}"><span class="nav-title">Teaching assignments</span><span class="nav-desc">Who teaches which subject and section</span></a>
-      <a class="nav-tile" th:href="@{/admin/promotion}"><span class="nav-title">Semester promotion</span><span class="nav-desc">Move a department up a semester</span></a>
-      <a class="nav-tile" th:if="${mainAdmin}" th:href="@{/admin/admins}"><span class="nav-title">Limited admins</span><span class="nav-desc">Add and manage second admins</span></a>
-    </div>
+    <div class="dash-grid">
+      <!-- MAIN: management modules -->
+      <div class="dash-main">
+        <section class="module">
+          <header><h3>Student management</h3><p class="muted">Records, import and export, semester promotion.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/students}"><strong>Students</strong><span>Directory, search, sort, CSV</span></a></li>
+            <li><a th:href="@{/admin/students/new}"><strong>Add student</strong><span>Create one record</span></a></li>
+            <li><a th:href="@{/admin/students/import}"><strong>Import students</strong><span>Upload a CSV file</span></a></li>
+            <li><a th:href="@{/admin/promotion}"><strong>Semester promotion</strong><span>Move a department up a semester</span></a></li>
+          </ul>
+        </section>
 
-    <h2>Feedback</h2>
-    <div class="nav-grid">
-      <a class="nav-tile" th:href="@{/admin/questions}"><span class="nav-title">Question bank</span><span class="nav-desc">Standard and mandatory questions</span></a>
-      <a class="nav-tile" th:href="@{/admin/sessions}"><span class="nav-title">Feedback sessions</span><span class="nav-desc">All sessions: edit, extend, close, cancel</span></a>
-      <a class="nav-tile" th:href="@{/admin/reports}"><span class="nav-title">Reports and analytics</span><span class="nav-desc">Department and college views</span></a>
-    </div>
+        <section class="module">
+          <header><h3>Teacher management</h3><p class="muted">Approvals, teaching assignments and admin accounts.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/teachers}"><strong>Teachers and approvals</strong><span>Approve, edit, suspend, reset passwords</span></a></li>
+            <li><a th:href="@{/admin/assignments}"><strong>Teaching assignments</strong><span>Who teaches which subject and section</span></a></li>
+            <li th:if="${mainAdmin}"><a th:href="@{/admin/admins}"><strong>Limited admins</strong><span>Add and manage second admins</span></a></li>
+          </ul>
+        </section>
 
-    <h2>Academic structure</h2>
-    <div class="nav-grid">
-      <a class="nav-tile" th:href="@{/admin/quick-start}"><span class="nav-title">Quick start</span><span class="nav-desc">Year, semesters and sections in one step</span></a>
-      <a class="nav-tile" th:href="@{/admin/departments}"><span class="nav-title">Departments</span><span class="nav-desc">Codes, names and status</span></a>
-      <a class="nav-tile" th:href="@{/admin/academic-years}"><span class="nav-title">Academic years</span><span class="nav-desc">Year labels and dates</span></a>
-      <a class="nav-tile" th:href="@{/admin/semesters}"><span class="nav-title">Semesters</span><span class="nav-desc">Dates and promotion dates</span></a>
-      <a class="nav-tile" th:href="@{/admin/sections}"><span class="nav-title">Sections</span><span class="nav-desc">By department and semester</span></a>
-      <a class="nav-tile" th:href="@{/admin/subjects}"><span class="nav-title">Subjects</span><span class="nav-desc">Codes and names, CSV import</span></a>
-    </div>
+        <section class="module">
+          <header><h3>Academic management</h3><p class="muted">Years, semesters, sections and subjects.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/quick-start}"><strong>Quick start</strong><span>Year, semesters and sections in one step</span></a></li>
+            <li><a th:href="@{/admin/departments}"><strong>Departments</strong><span>Codes, names and status</span></a></li>
+            <li><a th:href="@{/admin/academic-years}"><strong>Academic years</strong><span>Year labels and dates</span></a></li>
+            <li><a th:href="@{/admin/semesters}"><strong>Semesters</strong><span>Dates and promotion dates</span></a></li>
+            <li><a th:href="@{/admin/sections}"><strong>Sections</strong><span>By department and semester</span></a></li>
+            <li><a th:href="@{/admin/subjects}"><strong>Subjects</strong><span>Codes and names, CSV import</span></a></li>
+          </ul>
+        </section>
 
-    <div th:if="${mainAdmin}">
-      <h2>College and security</h2>
-      <div class="nav-grid">
-        <a class="nav-tile" th:href="@{/admin/settings}"><span class="nav-title">College name and logo</span><span class="nav-desc">Branding on every page</span></a>
-        <a class="nav-tile" th:href="@{/admin/appearance}"><span class="nav-title">Appearance</span><span class="nav-desc">Colours, fonts and layout for every page</span></a>
-        <a class="nav-tile" th:href="@{/admin/audit}"><span class="nav-title">Audit log</span><span class="nav-desc">Who changed what</span></a>
-        <a class="nav-tile" th:href="@{/admin/investigations}"><span class="nav-title">Identity investigations</span><span class="nav-desc">Serious misuse only, fully logged</span></a>
-        <a class="nav-tile" th:href="@{/admin/backup}"><span class="nav-title">Backup and restore</span><span class="nav-desc">Download or restore all data</span></a>
-        <a class="nav-tile" th:if="${demoEnabled}" th:href="@{/admin/dev/demo-data}"><span class="nav-title">Demo data (local only)</span><span class="nav-desc">A ready college with known logins</span></a>
+        <section class="module">
+          <header><h3>Feedback management</h3><p class="muted">Questions and every teacher's sessions.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/questions}"><strong>Question bank</strong><span>Standard and mandatory questions</span></a></li>
+            <li><a th:href="@{/admin/sessions}"><strong>Feedback sessions</strong><span>Edit, extend, close, cancel</span></a></li>
+          </ul>
+        </section>
+
+        <section class="module">
+          <header><h3>Reports and analytics</h3><p class="muted">Results by department and for the whole college.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/reports}"><strong>Reports and analytics</strong><span>Department and college views, CSV</span></a></li>
+          </ul>
+        </section>
+
+        <section class="module" th:if="${mainAdmin}">
+          <header><h3>College settings and security</h3><p class="muted">Identity, appearance and records. Main admin only.</p></header>
+          <ul class="module-links">
+            <li><a th:href="@{/admin/settings}"><strong>College name and logo</strong><span>Branding on every page</span></a></li>
+            <li><a th:href="@{/admin/appearance}"><strong>Appearance</strong><span>Colours, fonts, text size and glass</span></a></li>
+            <li><a th:href="@{/admin/audit}"><strong>Audit log</strong><span>Who changed what</span></a></li>
+            <li><a th:href="@{/admin/investigations}"><strong>Identity investigations</strong><span>Serious misuse only, fully logged</span></a></li>
+            <li><a th:href="@{/admin/backup}"><strong>Backup and restore</strong><span>Download or restore all data</span></a></li>
+            <li th:if="${demoEnabled}"><a th:href="@{/admin/dev/demo-data}"><strong>Demo data (local only)</strong><span>A ready college with known logins</span></a></li>
+          </ul>
+        </section>
       </div>
+
+      <!-- SIDE: what needs attention, quick actions -->
+      <aside class="dash-side">
+        <section class="panel">
+          <h3>Pending actions</h3>
+          <ul class="todo">
+            <li th:if="${pendingTeachers > 0}"><a th:href="@{/admin/teachers}"><strong th:text="${pendingTeachers}">0</strong> teacher(s) waiting for approval</a></li>
+            <li th:if="${unreadCount > 0}"><a th:href="@{/notifications}"><strong th:text="${unreadCount}">0</strong> unread notification(s)</a></li>
+            <li class="muted" th:if="${pendingTeachers == 0 and unreadCount == 0}">Nothing needs your attention right now.</li>
+          </ul>
+        </section>
+        <section class="panel">
+          <h3>Quick actions</h3>
+          <p class="actions stack-actions">
+            <a class="btn btn-primary small" th:href="@{/admin/students/new}">Add student</a>
+            <a class="btn btn-secondary small" th:href="@{/admin/students/import}">Import students</a>
+            <a class="btn btn-secondary small" th:href="@{/admin/teachers}">Review teachers</a>
+            <a class="btn btn-secondary small" th:href="@{/admin/reports}">Open reports</a>
+          </p>
+        </section>
+        <section class="panel" th:unless="${checklistDone}">
+          <h3>Getting started</h3>
+          <ul class="checklist">
+            <li th:each="s : ${checklist}"><span class="tick" th:text="${s.done} ? '&#10003;' : '&#9675;'">o</span>
+              <a th:href="@{${s.url}}" th:text="${s.label}" th:classappend="${s.done} ? 'done' : ''">Step</a></li>
+          </ul>
+        </section>
+      </aside>
     </div>
   </main>
 </body>

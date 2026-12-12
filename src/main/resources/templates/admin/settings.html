@@ -2,9 +2,16 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('College settings')}"></head>
 <body>
-  <main class="card wide">
-    <header th:replace="~{fragments/base :: top('College name and logo')}"></header>
-    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Back to dashboard</a></p>
+  <main class="card wide settings">
+    <header th:replace="~{fragments/base :: top('College settings')}"></header>
+
+    <div class="page-intro">
+      <p class="lede">Your college identity and how ClassVoice looks for everyone.</p>
+      <p class="settings-tabs" role="navigation" aria-label="Settings sections">
+        <a class="tab current" th:href="@{/admin/settings}" aria-current="page">College identity</a>
+        <a class="tab" th:href="@{/admin/appearance}">Appearance</a>
+      </p>
+    </div>
 
     <div class="msg ok" th:if="${param.saved}">College name saved.</div>
     <div class="msg ok" th:if="${param.logoSaved}">Logo saved.</div>
@@ -13,23 +20,56 @@
     <div class="msg error" th:if="${param.logoError != null and param.logoError[0] == 'type'}">Only PNG or JPEG images are accepted.</div>
     <div class="msg error" th:if="${param.logoError != null and param.logoError[0] == 'dimensions'}">Logo is too large in pixels. Maximum is 2000 x 2000.</div>
 
-    <h2>College name</h2>
-    <form th:action="@{/admin/settings/name}" th:object="${form}" method="post">
-      <label for="displayName">Name shown on every page</label>
-      <input id="displayName" th:field="*{displayName}" type="text" maxlength="120">
-      <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
-      <button type="submit">Save name</button>
-    </form>
+    <div class="settings-grid">
+      <div class="settings-main">
+        <section class="panel">
+          <h3>College name</h3>
+          <form th:action="@{/admin/settings/name}" th:object="${form}" method="post">
+            <label for="displayName">Name shown on every page</label>
+            <input id="displayName" th:field="*{displayName}" type="text" maxlength="120">
+            <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+            <button type="submit">Save name</button>
+          </form>
+        </section>
 
-    <hr>
+        <section class="panel">
+          <h3>College logo</h3>
+          <p class="muted">PNG or JPEG, up to 512 KB and 2000 x 2000 pixels. It replaces the current logo.</p>
+          <form th:action="@{/admin/settings/logo(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
+            <label for="logo">Logo image</label>
+            <input id="logo" name="logo" type="file" accept="image/png,image/jpeg" required>
+            <button type="submit">Upload logo</button>
+          </form>
+        </section>
 
-    <h2>Logo</h2>
-    <p class="muted">PNG or JPEG, up to 512 KB and 2000 x 2000 pixels. It replaces the current logo.</p>
-    <form th:action="@{/admin/settings/logo(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
-      <label for="logo">Logo image</label>
-      <input id="logo" name="logo" type="file" accept="image/png,image/jpeg" required>
-      <button type="submit">Upload logo</button>
-    </form>
+        <section class="panel">
+          <h3>Appearance</h3>
+          <p class="muted">Colours, fonts, text size, corners, liquid glass and page layout live in the Appearance studio, with a live preview. What you apply there shows on every page.</p>
+          <table class="kv">
+            <tr><th>Colour combination</th><td th:text="'Number ' + ${appearance.palette}">1</td></tr>
+            <tr><th>Text size</th><td th:text="${appearance.textSize} + '%'">110%</td></tr>
+            <tr><th>Surface</th><td th:text="${appearance.style == 'glass'} ? 'Liquid glass, amount ' + ${appearance.glass} : 'Solid'">Glass</td></tr>
+          </table>
+          <p class="actions"><a class="btn btn-primary" th:href="@{/admin/appearance}">Open Appearance studio</a></p>
+        </section>
+      </div>
+
+      <aside class="settings-side">
+        <section class="panel identity-preview">
+          <h3>Preview</h3>
+          <div class="preview-lockup">
+            <img class="logo" id="logoPreview" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="Current college logo">
+            <span class="logo-empty" id="logoEmpty" th:unless="${logoUrl}">No logo uploaded</span>
+            <span class="lockup-text">
+              <span class="eyebrow">ClassVoice</span>
+              <span class="brand" th:text="${collegeName}">College</span>
+            </span>
+          </div>
+          <p class="muted small-note">This is how your college appears in the header and on the sign-in page.</p>
+        </section>
+      </aside>
+    </div>
   </main>
+  <script src="/js/settings.js" defer></script>
 </body>
 </html>

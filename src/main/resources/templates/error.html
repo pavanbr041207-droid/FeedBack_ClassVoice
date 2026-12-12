@@ -1,14 +1,33 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Error')}"></head>
-<body>
-  <main class="card">
-    <header class="page-top">
-      <div class="lockup"><div class="lockup-text"><div class="eyebrow">Teacher feedback</div><div class="brand">ClassVoice</div></div></div>
-      <div class="topbar"><h1>Something went wrong</h1></div>
-    </header>
-    <p class="lede">This page is not available. Please go back and try again, or return to sign in.</p>
-    <p class="actions"><a class="btn btn-secondary small" href="#" data-back>&larr; Go back</a> <a class="btn btn-secondary small" href="/login">Back to sign in</a></p>
-  </main>
+<body class="login-page">
+  <div class="login-split">
+    <section class="login-brand" aria-label="ClassVoice">
+      <div class="brand-inner">
+        <img class="logo brand-logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+        <div class="eyebrow">ClassVoice</div>
+        <h1 class="login-college" th:text="${collegeName}">Your College</h1>
+        <p class="login-headline">Honest feedback. Better teaching.</p>
+      </div>
+    </section>
+
+    <main class="login-panel">
+      <div class="login-form-wrap error-wrap">
+        <div class="error-mark" aria-hidden="true">!</div>
+        <p class="error-code muted" th:if="${status != null}" th:text="'Error ' + ${status}">Error</p>
+        <h2 class="login-welcome" th:if="${status == 404}">Page not found</h2>
+        <h2 class="login-welcome" th:if="${status == 403}">You cannot open this page</h2>
+        <h2 class="login-welcome" th:if="${status != 404 and status != 403}">Something went wrong</h2>
+        <p class="lede" th:if="${status == 404}">We could not find the page you asked for. The link may be old or mistyped.</p>
+        <p class="lede" th:if="${status == 403}">Your account does not have access to this page.</p>
+        <p class="lede" th:if="${status != 404 and status != 403}">This page is not available right now. Please go back and try again, or return to sign in.</p>
+        <p class="actions">
+          <a class="btn btn-primary" href="/login">Back to sign in</a>
+          <a class="btn btn-secondary" href="#" data-back>&larr; Go back</a>
+        </p>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

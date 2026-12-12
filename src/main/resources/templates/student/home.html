@@ -2,47 +2,80 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Student dashboard')}"></head>
 <body>
-  <main class="card wide home">
-    <header th:replace="~{fragments/base :: top('Student dashboard')}"></header>
+  <main class="card wide home student-home">
+    <header th:replace="~{fragments/base :: top('My feedback')}"></header>
 
     <div th:if="${student == null}">
       <div class="msg error">Your student profile is not set up yet. Please contact the college office.</div>
     </div>
+
     <div th:if="${student != null}">
-      <p class="lede">Open feedback sessions for your class appear below. Your feedback is confidential, not anonymous.</p>
-      <table class="kv">
-        <tr><th>Name</th><td th:text="${student.fullName}">Name</td></tr>
-        <tr><th>USN</th><td th:text="${student.usn}">USN</td></tr>
-        <tr><th>Department</th><td th:text="${student.section.department.name}">Department</td></tr>
-        <tr><th>Year and semester</th><td th:text="${student.section.semester.academicYear.label} + ' · ' + ${student.section.semester.displayName}">2026-27</td></tr>
-        <tr><th>Section</th><td th:text="${student.section.name}">A</td></tr>
-        <tr th:if="${student.expectedGraduationDate != null}"><th>Expected graduation</th><td th:text="${student.expectedGraduationDate}">date</td></tr>
-      </table>
+      <div class="page-intro">
+        <h2 class="welcome">Welcome, <span th:text="${student.fullName}">Student</span></h2>
+        <p class="lede">Open feedback sessions for your class appear below. Your feedback is confidential, not anonymous.</p>
+      </div>
 
-      <h2>Feedback open now</h2>
-      <p class="muted" th:if="${#lists.isEmpty(active)}">Nothing to fill in right now.</p>
-      <ul class="notes" th:unless="${#lists.isEmpty(active)}">
-        <li th:each="s : ${active}">
-          <strong th:text="${s.title}">Title</strong><br>
-          <span class="muted" th:text="${s.subject.name} + ' · closes ' + ${@appTime.format(s.closesAt)}">details</span>
-          <a class="btn btn-primary small" th:href="@{/s/{code}(code=${s.code})}">Give feedback</a>
-        </li>
-      </ul>
+      <div class="dash-grid student-grid">
+        <div class="dash-main">
+          <section class="panel focus-panel">
+            <h3>Feedback you can give now</h3>
+            <p class="muted" th:if="${#lists.isEmpty(active)}">Nothing to fill in right now. New sessions appear here and in your notifications.</p>
+            <ul class="session-list" th:unless="${#lists.isEmpty(active)}">
+              <li class="session-card live" th:each="s : ${active}">
+                <div class="session-main">
+                  <strong th:text="${s.title}">Title</strong>
+                  <span class="muted" th:text="${s.subject.name} + ' · closes ' + ${@appTime.format(s.closesAt)}">details</span>
+                </div>
+                <a class="btn btn-primary" th:href="@{/s/{code}(code=${s.code})}">Give feedback</a>
+              </li>
+            </ul>
+          </section>
 
-      <h2>Coming up</h2>
-      <p class="muted" th:if="${#lists.isEmpty(upcoming)}">No upcoming sessions.</p>
-      <ul class="notes" th:unless="${#lists.isEmpty(upcoming)}">
-        <li th:each="s : ${upcoming}"><strong th:text="${s.title}">Title</strong>
-          <span class="muted" th:text="' · opens ' + ${@appTime.format(s.opensAt)}">time</span></li>
-      </ul>
+          <section class="panel">
+            <h3>Coming up</h3>
+            <p class="muted" th:if="${#lists.isEmpty(upcoming)}">No upcoming sessions.</p>
+            <ul class="session-list" th:unless="${#lists.isEmpty(upcoming)}">
+              <li class="session-card" th:each="s : ${upcoming}">
+                <div class="session-main">
+                  <strong th:text="${s.title}">Title</strong>
+                  <span class="muted" th:text="'Opens ' + ${@appTime.format(s.opensAt)}">time</span>
+                </div>
+              </li>
+            </ul>
+          </section>
 
-      <h2>Your submitted feedback</h2>
-      <p class="muted" th:if="${#lists.isEmpty(history)}">You have not submitted any feedback yet.</p>
-      <ul class="notes" th:unless="${#lists.isEmpty(history)}">
-        <li th:each="h : ${history}"><strong th:text="${h.session.title}">Title</strong>
-          <span class="muted" th:text="' · ' + ${h.session.subject.name} + ' · submitted ' + ${@appTime.format(h.submittedAt)}">time</span></li>
-      </ul>
-      <p class="muted">Your answers are final and cannot be viewed or changed after you submit them.</p>
+          <section class="panel">
+            <h3>Your submitted feedback</h3>
+            <p class="muted" th:if="${#lists.isEmpty(history)}">You have not submitted any feedback yet.</p>
+            <ul class="session-list" th:unless="${#lists.isEmpty(history)}">
+              <li class="session-card done" th:each="h : ${history}">
+                <div class="session-main">
+                  <strong th:text="${h.session.title}">Title</strong>
+                  <span class="muted" th:text="${h.session.subject.name} + ' · submitted ' + ${@appTime.format(h.submittedAt)}">time</span>
+                </div>
+                <span class="status-badge on">Submitted</span>
+              </li>
+            </ul>
+            <p class="muted small-note">Your answers are final and cannot be viewed or changed after you submit them.</p>
+          </section>
+        </div>
+
+        <aside class="dash-side">
+          <section class="panel">
+            <h3>My details</h3>
+            <table class="kv">
+              <tr><th>Name</th><td th:text="${student.fullName}">Name</td></tr>
+              <tr><th>USN</th><td th:text="${student.usn}">USN</td></tr>
+              <tr><th>Department</th><td th:text="${student.section.department.name}">Department</td></tr>
+              <tr><th>Year and semester</th><td th:text="${student.section.semester.academicYear.label} + ' · ' + ${student.section.semester.displayName}">2026-27</td></tr>
+              <tr><th>Section</th><td th:text="${student.section.name}">A</td></tr>
+              <tr th:if="${student.expectedGraduationDate != null}"><th>Expected graduation</th><td th:text="${student.expectedGraduationDate}">date</td></tr>
+            </table>
+            <p class="actions"><a class="btn btn-secondary small" th:href="@{/account/password}">Change password</a>
+              <a class="btn btn-secondary small" th:href="@{/notifications}">Notifications<span class="badge" th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span></a></p>
+          </section>
+        </aside>
+      </div>
     </div>
   </main>
 </body>

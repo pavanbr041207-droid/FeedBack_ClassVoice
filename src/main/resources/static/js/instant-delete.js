@@ -56,10 +56,12 @@
 
   function slideOut(row) {
     css(row, { transition: 'opacity .35s ease, transform .35s ease', opacity: '0', transform: 'translateX(48px)' });
-    window.setTimeout(function () { row.hidden = true; }, 360);
+    row._cvHide = window.setTimeout(function () { row.hidden = true; }, 360);
   }
 
   function bringBack(row) {
+    // An Undo (or an error) that arrives before the slide-out finished must cancel the pending hide.
+    window.clearTimeout(row._cvHide);
     row.hidden = false;
     css(row, { opacity: '1', transform: 'translateX(0)' });
   }

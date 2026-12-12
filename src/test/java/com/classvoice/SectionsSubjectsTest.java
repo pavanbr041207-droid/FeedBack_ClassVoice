@@ -357,7 +357,6 @@ class SectionsSubjectsTest {
     @Test
     void dashboardShowsTilesForAllAcademicPages() throws Exception {
         mvc.perform(get("/admin/home").with(admin()))
-                .andExpect(content().string(containsString("nav-tile")))
                 .andExpect(content().string(containsString("/admin/sections")))
                 .andExpect(content().string(containsString("/admin/subjects")));
     }

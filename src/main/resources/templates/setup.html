@@ -1,37 +1,53 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('First-time setup')}"></head>
-<body>
-  <main class="card">
-    <header class="page-top">
-      <div class="lockup"><div class="lockup-text"><div class="eyebrow">Teacher feedback</div><div class="brand">ClassVoice</div></div></div>
-      <div class="topbar"><h1>Create the College Admin</h1></div>
-    </header>
-    <p class="muted">One-time setup. Needs the setup token from the server environment.</p>
+<body class="login-page">
+  <div class="login-split">
+    <section class="login-brand" aria-label="Welcome">
+      <div class="brand-inner">
+        <img class="logo brand-logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+        <div class="eyebrow">ClassVoice</div>
+        <h1 class="login-college" th:text="${collegeName}">Your College</h1>
+        <p class="login-headline">Welcome. Let us set up your college.</p>
+        <p class="login-desc">Create the main College Admin account. After this one-time step you can add your college logo, departments, teachers and students.</p>
+        <ol class="setup-steps">
+          <li>Create the admin account</li>
+          <li>Sign in and set the college name and logo</li>
+          <li>Add departments and start your first term</li>
+        </ol>
+      </div>
+    </section>
 
-    <form th:action="@{/setup}" th:object="${form}" method="post" autocomplete="off">
-      <label for="setupToken">Setup token</label>
-      <input id="setupToken" th:field="*{setupToken}" type="password" autocomplete="off">
-      <div class="field-error" th:if="${#fields.hasErrors('setupToken')}" th:errors="*{setupToken}"></div>
+    <main class="login-panel">
+      <div class="login-form-wrap">
+        <h2 class="login-welcome">Create the College Admin</h2>
+        <p class="muted login-sub">One-time setup. Needs the setup token from the server environment.</p>
 
-      <label for="displayName">Admin display name</label>
-      <input id="displayName" th:field="*{displayName}" type="text">
-      <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
+        <form th:action="@{/setup}" th:object="${form}" method="post" autocomplete="off">
+          <label for="setupToken">Setup token</label>
+          <input id="setupToken" th:field="*{setupToken}" type="password" autocomplete="off">
+          <div class="field-error" th:if="${#fields.hasErrors('setupToken')}" th:errors="*{setupToken}"></div>
 
-      <label for="username">Username</label>
-      <input id="username" th:field="*{username}" type="text" autocomplete="off">
-      <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+          <label for="displayName">Admin display name</label>
+          <input id="displayName" th:field="*{displayName}" type="text">
+          <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></div>
 
-      <label for="password">Password (min 10 characters)</label>
-      <input id="password" th:field="*{password}" type="password" autocomplete="new-password">
-      <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+          <label for="username">Username</label>
+          <input id="username" th:field="*{username}" type="text" autocomplete="off">
+          <div class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
 
-      <label for="confirmPassword">Confirm password</label>
-      <input id="confirmPassword" th:field="*{confirmPassword}" type="password" autocomplete="new-password">
-      <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+          <label for="password">Password (min 10 characters)</label>
+          <input id="password" th:field="*{password}" type="password" autocomplete="new-password">
+          <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
 
-      <button type="submit">Create admin</button>
-    </form>
-  </main>
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" th:field="*{confirmPassword}" type="password" autocomplete="new-password">
+          <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+
+          <button type="submit">Create admin account</button>
+        </form>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
