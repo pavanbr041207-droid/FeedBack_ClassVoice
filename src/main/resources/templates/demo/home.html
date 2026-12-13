@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Try ClassVoice')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('wide')}"></div>
+  <main class="card wide demo-home">
+    <header th:replace="~{fragments/demo :: top('Try ClassVoice')}"></header>
+
+    <div class="page-intro">
+      <h2 class="welcome">Honest feedback. Better teaching.</h2>
+      <p class="lede">ClassVoice lets a teacher ask a class how a subject is going. Students answer from their phones in a minute, with no sign-in. The teacher then reads the combined results in a report.</p>
+    </div>
+
+    <div class="notice">Demo area. Do not enter real names or personal data. Data is deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days.</div>
+
+    <div class="demo-choices">
+      <section class="panel demo-choice">
+        <h3>Try as Teacher</h3>
+        <p class="muted">Create a feedback session, get a short code and a QR code to share, and open the report.</p>
+        <p class="actions"><a class="btn btn-primary" th:href="@{/demo/teacher}">Try as Teacher</a></p>
+      </section>
+      <section class="panel demo-choice">
+        <h3>Try as Student</h3>
+        <p class="muted">Enter a feedback code (or scan a QR code) and answer the questions. No account is needed.</p>
+        <p class="actions"><a class="btn btn-primary" th:href="@{/demo/student}">Try as Student</a></p>
+      </section>
+    </div>
+
+    <h2>How it works</h2>
+    <ol class="demo-steps">
+      <li><strong>Create.</strong> A teacher picks a subject and a section and creates a session.</li>
+      <li><strong>Share.</strong> The teacher shows the code or QR code to the class.</li>
+      <li><strong>Answer.</strong> Students open the link on their phones and send feedback.</li>
+      <li><strong>Read.</strong> The teacher opens the private report link to see the results.</li>
+    </ol>
+    <p class="muted small-note">To try both sides yourself, create a session as a teacher, then open the feedback page on another tab or phone.</p>
+    <p class="muted small-note">College staff? <a th:href="@{/login}">Sign in</a>.</p>
+  </main>
+</body>
+</html>

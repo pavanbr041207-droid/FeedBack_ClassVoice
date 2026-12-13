@@ -50,6 +50,20 @@ classvoice:
   # Local testing helper (demo college with known logins). Only the dev profile switches it on.
   demo:
     enabled: false
+  # Public demo site (S-15). Off on the real site. The second, public deployment sets CLASSVOICE_DEMO_SITE_ENABLED=true.
+  demo-site:
+    enabled: ${CLASSVOICE_DEMO_SITE_ENABLED:false}
+    # Real site only: optional address of the demo site, shown as a link on the sign-in page. Empty = no link.
+    url: ${CLASSVOICE_DEMO_URL:}
+    retention-days: ${CLASSVOICE_DEMO_RETENTION_DAYS:7}
+    max-sessions: ${CLASSVOICE_DEMO_MAX_SESSIONS:200}
+    max-feedback-per-session: ${CLASSVOICE_DEMO_MAX_FEEDBACK:50}
+    # Written answers show in a demo report from this many responses (the real site uses classvoice.min-responses).
+    min-responses: 1
+    rate:
+      general-per-minute: 120
+      post-per-minute: 20
+      sessions-per-hour: 5
   # Never commit a real value. Set CLASSVOICE_SETUP_TOKEN in the environment.
   setup-token: ${CLASSVOICE_SETUP_TOKEN:}
   bcrypt-strength: 12

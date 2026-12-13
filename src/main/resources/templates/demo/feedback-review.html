@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Confirm your feedback')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('narrow')}"></div>
+  <main class="card demo-review">
+    <header th:replace="~{fragments/demo :: top('Confirm your feedback')}"></header>
+    <p><a class="btn btn-secondary small" href="#" data-back>&larr; Go back</a></p>
+
+    <div class="notice">Please check your answers. Once you submit, they are final.</div>
+    <h2 th:text="${s.title}">Title</h2>
+    <ol class="review">
+      <li th:each="l : ${lines}"><span class="muted" th:text="${l.question}">Question</span><br><strong th:text="${l.answer}">Answer</strong></li>
+    </ol>
+    <form th:action="@{/demo/feedback/{code}/submit(code=${s.code})}" method="post">
+      <input type="hidden" th:each="l : ${lines}" th:if="${l.field != null}" th:name="${l.field}" th:value="${l.value}">
+      <button type="submit">Submit final feedback</button>
+    </form>
+    <p class="muted">To change something, go back in your browser, edit, and review again.</p>
+  </main>
+</body>
+</html>

@@ -38,3 +38,8 @@
 31. Bulk delete cannot be undone. The 5-second Undo exists only for the single-row Delete. Export CSV first when in doubt.
 32. On the free Render instance password hashing at strength 12 is slow (about 2.5 s each, estimated). Set CLASSVOICE_BCRYPT_STRENGTH=10 in Render before a big import or a class sign-in session. Existing passwords keep working.
 33. Not built: teacher CSV import, student self-editing of their own data, accepting a universal password next to an individual one.
+
+34. Demo rate limits are counted in memory per instance and per client address as seen by Tomcat behind Render's proxy. A restart resets them. The session and response caps and the 7-day clean-up still bound the damage.
+35. A demo visitor can answer the same demo session again from another browser or after clearing cookies. This is allowed on purpose (it is a demo).
+36. Anyone who has a demo report link can read that report until the data is deleted (at most 7 days). Demo data must never contain real names.
+37. S-15 demo pages were built by the front end from a draft and adapted by the backend (docs/CONTRACT_S15.md). Nothing has been rendered in a browser or on a phone yet.

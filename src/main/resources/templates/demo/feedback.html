@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Give feedback')}"></head>
+<body>
+  <!-- state is one of OPEN, THANKS, ALREADY, NOT_FOUND, CLOSED (proposal, see FRONTEND_CHANGES_S15.md) -->
+  <div th:replace="~{fragments/demo :: banner('wide')}"></div>
+  <main class="card wide demo-feedback">
+    <header th:replace="~{fragments/demo :: top('Give feedback')}"></header>
+
+    <!-- OPEN: same markup and class names as session/form.html -->
+    <th:block th:if="${state != null and state.toString() == 'OPEN'}">
+      <div class="notice">This is a demo. No sign-in and no names are collected. Please do not type personal data in written answers.</div>
+      <p class="lede">Questions marked * are required. Choose the answer that fits best and be honest.</p>
+      <h2 th:text="${s.title}">Title</h2>
+      <p class="muted" th:text="${s.subject.name} + ' · section ' + ${s.section.name}">details</p>
+      <form th:action="@{/demo/feedback/{code}/review(code=${s.code})}" method="post">
+        <div class="q" th:each="q : ${questions}">
+          <div class="q-text"><span th:text="${q.questionText}">Question</span><span th:if="${q.required}" class="req"> *</span></div>
+          <div class="choices" th:if="${q.qtype.name() == 'RATING'}">
+            <label class="choice" th:each="n : ${#numbers.sequence(1, 5)}">
+              <input type="radio" th:name="${'q_' + q.id}" th:value="${n}" th:checked="${raw?.get(q.id) == n.toString()}">
+              <span th:text="${n}">1</span>
+            </label>
+            <span class="muted">1 = poor, 5 = excellent</span>
+          </div>
+          <div class="choices" th:if="${q.qtype.name() == 'MCQ' or q.qtype.name() == 'YES_NO'}">
+            <label class="choice" th:each="c : ${q.choices}">
+              <input type="radio" th:name="${'q_' + q.id}" th:value="${c}" th:checked="${raw?.get(q.id) == c}">
+              <span th:text="${c}">Option</span>
+            </label>
+          </div>
+          <div th:if="${q.qtype.name() == 'TEXT'}">
+            <textarea th:name="${'q_' + q.id}" rows="4" maxlength="500" th:text="${raw?.get(q.id)}"></textarea>
+          </div>
+          <div class="field-error" th:if="${errors?.get(q.id) != null}" th:text="${errors.get(q.id)}">Error</div>
+        </div>
+        <div class="q" th:if="${captchaQuestion != null}">
+          <label for="captcha">Quick check: what is <strong th:text="${captchaQuestion}">1 + 1 = ?</strong></label>
+          <input id="captcha" name="captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="3">
+          <div class="field-error" th:if="${captchaError != null}" th:text="${captchaError}">Error</div>
+        </div>
+        <div hidden><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <button type="submit">Review your answers</button>
+      </form>
+    </th:block>
+
+    <!-- THANKS -->
+    <th:block th:if="${state != null and state.toString() == 'THANKS'}">
+      <div class="msg ok big">Feedback submitted. Thank you.</div>
+      <p>Your response has been recorded. It is final and cannot be changed.</p>
+      <p class="muted">The teacher can read the combined results in the report.</p>
+      <p class="actions">
+        <a class="btn btn-primary small" th:href="@{/demo/teacher}">Try as Teacher</a>
+        <a class="btn btn-secondary small" th:href="@{/demo}">Demo home</a>
+      </p>
+    </th:block>
+
+    <!-- ALREADY -->
+    <th:block th:if="${state != null and state.toString() == 'ALREADY'}">
+      <div class="msg ok big">Already Submitted</div>
+      <p>This browser has already given feedback for this session. Each browser can submit once, and answers cannot be changed.</p>
+      <p class="actions"><a class="btn btn-secondary small" th:href="@{/demo}">Demo home</a></p>
+    </th:block>
+
+    <!-- NOT_FOUND -->
+    <th:block th:if="${state != null and state.toString() == 'NOT_FOUND'}">
+      <div class="msg error big">We could not find that feedback session.</div>
+      <p>Check the code or the QR code, or ask the teacher for a new one. Demo sessions are deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days.</p>
+      <p class="actions">
+        <a class="btn btn-primary small" th:href="@{/demo/student}">Enter a code</a>
+        <a class="btn btn-secondary small" th:href="@{/demo}">Demo home</a>
+      </p>
+    </th:block>
+
+    <!-- CLOSED -->
+    <th:block th:if="${state != null and state.toString() == 'CLOSED'}">
+      <div class="msg error big">This feedback session is closed.</div>
+      <p class="muted" th:if="${s != null}" th:text="${s.title}">Title</p>
+      <p>It no longer accepts responses.</p>
+      <p class="actions"><a class="btn btn-secondary small" th:href="@{/demo}">Demo home</a></p>
+    </th:block>
+  </main>
+</body>
+</html>

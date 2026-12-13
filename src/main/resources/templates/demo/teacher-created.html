@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Session created')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('wide')}"></div>
+  <main class="card wide demo-created">
+    <header th:replace="~{fragments/demo :: top('Session created')}"></header>
+
+    <div class="msg ok big">Your demo session is ready.</div>
+    <p class="muted" th:if="${sessionTitle}" th:text="${sessionTitle}">Title</p>
+
+    <div class="demo-created-grid">
+      <section class="panel">
+        <h3>Feedback code</h3>
+        <p class="code-big" th:text="${feedbackCode}">ABC123</p>
+        <p class="actions">
+          <button type="button" class="ghost small" data-copy th:attr="data-copy=${feedbackCode}">Copy code</button>
+        </p>
+
+        <label for="feedbackUrl">Student link</label>
+        <input id="feedbackUrl" type="text" readonly th:value="${feedbackUrl}">
+        <p class="actions">
+          <button type="button" class="ghost small" data-copy data-copy-from="feedbackUrl" th:attr="data-copy=${feedbackUrl}">Copy link</button>
+          <button type="button" class="ghost small" hidden data-share-url th:attr="data-share-url=${feedbackUrl},data-share-title=${sessionTitle ?: 'ClassVoice demo feedback'}">Share</button>
+        </p>
+      </section>
+
+      <section class="panel">
+        <h3>QR code</h3>
+        <p class="muted small-note">Students scan this with their phone camera. It opens the feedback page.</p>
+        <img class="qr" th:src="@{${qrImage}}" width="220" height="220" alt="QR code that opens the feedback page">
+        <p class="actions"><a class="btn btn-secondary small" th:href="@{${qrImage}}" download="classvoice-demo-qr.png">Download QR code</a></p>
+      </section>
+    </div>
+
+    <section class="panel demo-report-box">
+      <h3>Private report link</h3>
+      <div class="notice warn"><strong>Save the report link.</strong> Anyone with it can see the report.</div>
+      <label for="reportUrl">Report link</label>
+      <input id="reportUrl" type="text" readonly th:value="${reportUrl}">
+      <p class="actions">
+        <button type="button" class="ghost small" data-copy data-copy-from="reportUrl" th:attr="data-copy=${reportUrl}">Copy report link</button>
+      </p>
+    </section>
+
+    <p class="actions demo-open">
+      <a class="btn btn-primary" th:href="${feedbackUrl}">Open feedback page</a>
+      <a class="btn btn-secondary" th:href="${reportUrl}">Open report</a>
+    </p>
+    <p class="muted small-note">Demo data is deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days.</p>
+  </main>
+  <script th:src="@{/js/demo.js}" defer></script>
+</body>
+</html>

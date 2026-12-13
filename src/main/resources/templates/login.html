@@ -41,6 +41,8 @@
           <button type="submit">Sign in</button>
         </form>
         <p class="muted login-foot">Teacher? <a th:href="@{/register/teacher}">Register for an account</a>.</p>
+        <p class="login-demo" th:if="${demoSiteMode}"><a class="btn btn-secondary" th:href="@{/demo}">Try demo</a></p>
+        <p class="muted login-foot" th:if="${demoLiveUrl}"><a th:href="${demoLiveUrl}" rel="noopener">See live demo</a></p>
       </div>
     </main>
   </div>

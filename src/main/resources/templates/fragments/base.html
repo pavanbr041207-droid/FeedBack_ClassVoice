@@ -35,6 +35,7 @@
           <a class="navlink" th:href="@{/admin/sessions}">Sessions</a>
           <a class="navlink" th:href="@{/admin/reports}">Reports</a>
           <a class="navlink" th:if="${mainAdmin}" th:href="@{/admin/settings}">Settings</a>
+          <a class="navlink" th:if="${mainAdmin == true and demoSiteMode == true}" th:href="@{/admin/demo}">Demo</a>
         </th:block>
         <th:block th:if="${role == 'TEACHER'}">
           <a class="navlink" th:href="@{/teacher/home}" data-exact>My dashboard</a>

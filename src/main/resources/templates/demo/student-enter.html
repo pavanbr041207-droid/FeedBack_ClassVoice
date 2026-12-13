@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Give feedback')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('narrow')}"></div>
+  <main class="card demo-enter">
+    <header th:replace="~{fragments/demo :: top('Give feedback')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a></p>
+
+    <p class="lede">Type the feedback code your teacher showed you. No sign-in is needed.</p>
+    <div class="msg error" th:if="${codeError}" th:text="${codeError}">Error</div>
+
+    <form th:action="@{/demo/student/enter}" method="post">
+      <label for="code">Feedback code</label>
+      <input id="code" class="code-input" name="code" type="text" th:value="${code}" maxlength="20" required autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+      <button type="submit">Open feedback form</button>
+    </form>
+
+    <div class="notice">Have a QR code? Scan it with your phone camera. It opens the feedback page directly, so you do not need to type the code.</div>
+    <p class="muted small-note">No code yet? <a th:href="@{/demo/teacher}">Create a session as a teacher</a> and use its code.</p>
+  </main>
+</body>
+</html>

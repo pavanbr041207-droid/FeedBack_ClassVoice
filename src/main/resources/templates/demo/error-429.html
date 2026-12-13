@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Too many requests')}"></head>
+<body class="login-page">
+  <div th:replace="~{fragments/demo :: banner('wide')}"></div>
+  <div class="login-split">
+    <section class="login-brand" aria-label="ClassVoice">
+      <div class="brand-inner">
+        <img class="logo brand-logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+        <div class="eyebrow">ClassVoice</div>
+        <h1 class="login-college" th:text="${collegeName}">Your College</h1>
+        <p class="login-headline">Honest feedback. Better teaching.</p>
+      </div>
+    </section>
+
+    <main class="login-panel">
+      <div class="login-form-wrap error-wrap">
+        <div class="error-mark" aria-hidden="true">!</div>
+        <p class="error-code muted">Error 429</p>
+        <h2 class="login-welcome">Too many requests</h2>
+        <p class="lede">You are sending requests too quickly. Please wait a little and try again.</p>
+        <p class="muted" th:if="${retryAfterSeconds != null}" th:text="'Try again in about ' + ${retryAfterSeconds} + ' seconds.'">Try again in about a minute.</p>
+        <p class="actions">
+          <a class="btn btn-primary" th:href="@{/demo}">Back to demo</a>
+          <a class="btn btn-secondary" href="#" data-back>&larr; Go back</a>
+        </p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

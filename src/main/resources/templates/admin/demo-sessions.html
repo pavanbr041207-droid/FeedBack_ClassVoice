@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Demo sessions')}"></head>
+<body>
+  <main class="card wide demo-admin">
+    <header th:replace="~{fragments/base :: top('Demo sessions')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/admin/home}">&larr; Dashboard</a></p>
+
+    <div class="msg ok" th:if="${param.deleted}">Demo data deleted.<span th:if="${deletedCount != null}" th:text="' ' + ${deletedCount} + ' session(s) removed.'"></span></div>
+    <div class="notice">Sessions created by visitors on the public demo pages. Demo data is deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days. Report links are private: anyone with one can read that report.</div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-n" th:text="${totalSessions}">0</span><span class="stat-l">Demo sessions</span></div>
+      <div class="stat"><span class="stat-n" th:text="${totalFeedback}">0</span><span class="stat-l">Feedback responses</span></div>
+    </div>
+
+    <p class="actions" th:if="${totalSessions > 0}">
+      <a class="btn btn-danger-outline" th:href="@{/admin/demo/delete}">Delete all demo data</a>
+      <a class="btn btn-secondary" th:href="@{/demo}">Open public demo</a>
+    </p>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(sessions)}">
+      <p class="empty-title">No demo sessions yet</p>
+      <p class="muted">When a visitor creates a session on the demo pages, it appears here.</p>
+      <p class="actions"><a class="btn btn-secondary" th:href="@{/demo}">Open public demo</a></p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(sessions)}">
+      <table>
+        <thead><tr><th>Title</th><th>Code</th><th>Created</th><th>Feedback</th><th>Report</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${sessions}">
+            <td th:text="${s.title}">Title</td>
+            <td><code th:text="${s.code}">CODE</code></td>
+            <td th:text="${@appTime.format(s.createdAt)}">time</td>
+            <td th:text="${s.feedbackCount}">0</td>
+            <td><a class="btn btn-secondary small" th:href="${s.reportUrl}" target="_blank" rel="noopener noreferrer">Open report</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

@@ -984,3 +984,67 @@ html body.login-page { padding: 0; min-height: 100dvh; }
   .page-top a.navlink[aria-current="page"] { outline: 2px solid CanvasText; }
   .status-badge { border: 1px solid CanvasText; }
 }
+
+/* =====================================================================================================
+   S-15 DEMO LAYER. Appended after S-14; nothing above is changed.
+   Only existing variables are used (no hex or rgb colours, no fixed font sizes), so the administrator's
+   palette, custom colour, font, text size (90 to 180%), corners and glass choices apply to /demo pages too.
+   ===================================================================================================== */
+
+/* ---------- Demo banner (thin bar on every /demo page) ---------- */
+.demo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px;
+  max-width: 1040px; margin: 0 auto 10px; padding: 6px 14px;
+  color: var(--surface); background: var(--primary-deep);
+  border-bottom: 2px solid var(--accent); border-radius: var(--radius-btn);
+  font-size: calc(.8125rem * var(--t)); line-height: 1.4; text-align: center;
+}
+.demo-bar.narrow { max-width: 460px; }
+.demo-bar strong { letter-spacing: .04em; }
+.login-page .demo-bar { max-width: none; margin: 0; border-radius: 0; }
+
+/* ---------- Header tag ---------- */
+.demo-tag {
+  flex: none; padding: 2px 12px; color: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--surface) 65%, transparent); border-radius: 999px;
+  font-size: calc(.72rem * var(--t)); font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+}
+
+/* ---------- Landing ---------- */
+.demo-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin: 18px 0; }
+.demo-choice { display: flex; flex-direction: column; gap: 6px; margin: 0; border-left: 4px solid var(--accent); }
+.demo-choice h3 { margin: 0; }
+.demo-choice p { margin: 0; }
+.demo-choice .actions { margin-top: auto; padding-top: 10px; }
+.demo-steps { padding-left: 1.4em; display: grid; gap: 6px; }
+
+/* ---------- Code entry ---------- */
+input[type=text].code-input {
+  text-align: center; text-transform: uppercase; letter-spacing: .18em;
+  font-family: var(--head); font-size: calc(1.4rem * var(--t)); min-height: 56px;
+}
+
+/* ---------- Session created ---------- */
+.demo-created-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
+@media (min-width: 760px) { .demo-created-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+.code-big {
+  margin: 8px 0 12px; padding: 14px 16px; text-align: center; overflow-wrap: anywhere;
+  font-family: var(--head); font-weight: var(--hw); line-height: 1.1; letter-spacing: .14em;
+  font-size: calc(clamp(1.8rem, 9vw, 2.6rem) * var(--t));
+  color: var(--primary-deep); background: var(--primary-tint);
+  border: 1px dashed var(--primary); border-radius: var(--radius);
+}
+.demo-created .panel input[readonly] { width: 100%; }
+.demo-created img.qr { margin-left: auto; margin-right: auto; }
+.demo-open { margin-top: 18px; }
+.notice.warn { border-left-color: var(--danger); background: var(--danger-tint); color: var(--ink); }
+.copy-ghost { position: absolute; left: -9999px; top: 0; opacity: 0; }
+
+/* ---------- Report, admin ---------- */
+.demo-report .empty-state .actions, .demo-admin .empty-state .actions { justify-content: center; }
+.login-demo { margin: 14px 0 0; }
+.login-demo .btn { width: 100%; }
+
+@media (max-width: 420px) {
+  .demo-bar { justify-content: flex-start; text-align: left; }
+}

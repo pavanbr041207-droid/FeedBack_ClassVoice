@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Delete all demo data')}"></head>
+<body>
+  <main class="card demo-purge">
+    <header th:replace="~{fragments/base :: top('Delete all demo data')}"></header>
+
+    <div class="msg error big">Delete all demo data?</div>
+    <p>This permanently removes <strong th:text="${totalSessions}">0</strong> demo session(s) and <strong th:text="${totalFeedback}">0</strong> feedback response(s). Report links stop working. This cannot be undone.</p>
+    <p class="muted">Only demo data is removed.</p>
+
+    <form th:action="@{/admin/demo/delete}" method="post">
+      <label class="check"><input type="checkbox" required> I understand that this cannot be undone.</label>
+      <p class="actions">
+        <button class="danger small" type="submit">Yes, delete all demo data</button>
+        <a class="btn btn-secondary" th:href="@{/admin/demo}">Cancel</a>
+      </p>
+    </form>
+  </main>
+</body>
+</html>

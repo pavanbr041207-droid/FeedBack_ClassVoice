@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Create a demo session')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('narrow')}"></div>
+  <main class="card demo-create">
+    <header th:replace="~{fragments/demo :: top('Create a demo session')}"></header>
+    <p><a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a></p>
+
+    <p class="lede">Pick a subject and a section. You get a code and a QR code to share, and a private report link.</p>
+    <div class="msg error" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</div>
+
+    <form th:action="@{/demo/teacher/sessions}" th:object="${form}" method="post">
+      <label for="demoSubject">Subject <span class="req">*</span></label>
+      <select id="demoSubject" th:field="*{demoSubject}" required>
+        <option value="">Choose a subject</option>
+        <option th:each="s : ${demoSubjects}" th:value="${s.id}" th:text="${s.name}">Subject</option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('demoSubject')}" th:errors="*{demoSubject}"></div>
+
+      <label for="demoSection">Section <span class="req">*</span></label>
+      <select id="demoSection" th:field="*{demoSection}" required>
+        <option value="">Choose a section</option>
+        <option th:each="s : ${demoSections}" th:value="${s.id}" th:text="${s.name}">Section</option>
+      </select>
+      <div class="field-error" th:if="${#fields.hasErrors('demoSection')}" th:errors="*{demoSection}"></div>
+
+      <label for="sessionTitle">Session title (optional)</label>
+      <input id="sessionTitle" th:field="*{sessionTitle}" type="text" maxlength="60" autocomplete="off">
+      <p class="muted small-note">Up to 60 characters. Do not use real names.</p>
+      <div class="field-error" th:if="${#fields.hasErrors('sessionTitle')}" th:errors="*{sessionTitle}"></div>
+
+      <div hidden><label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <button type="submit">Create session</button>
+    </form>
+  </main>
+</body>
+</html>

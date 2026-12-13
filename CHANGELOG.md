@@ -42,3 +42,11 @@ New /admin/bulk pages (main admin only): delete a whole class, a whole semester,
 sessions are skipped); new temporary passwords for a class, semester or department, either different for each (one-time CSV with
 username, name, temporary password) or the same for everyone. Student import can use one shared temporary password.
 Run on PostgreSQL 16 with real HTTP checks (44) and a simulated-browser check of the script (17): all passed.
+
+## S-15 Public demo mode (2026-12-12) - IMPLEMENTED - NOT VERIFIED <!-- s15-recorded -->
+Added: a public demo that runs only when classvoice.demo-site.enabled=true (a second deployment with its own database): landing page,
+teacher creates a demo session (code, QR, private long report link), student gives feedback without sign-in, live report, main-admin page
+"Demo" with purge, Flyway V12 (three demo_* tables), own security chain for /demo (no HTTP session, own CSRF cookie, noindex,
+no-referrer, per-address rate limit), caps, daily clean-up of data older than 7 days, signed one-answer-per-browser cookie, honeypot field,
+model attributes demoSiteMode/demoLiveUrl for the sign-in page, front-end templates (shared demo fragments, review step, error pages, CSS layer, demo.js), tests, DEPLOY_DEMO.md, CONTRACT_S15.md.
+Real site: unchanged; /demo and /admin/demo answer 404.

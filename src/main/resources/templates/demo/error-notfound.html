@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Demo page not found')}"></head>
+<body class="login-page">
+  <div th:replace="~{fragments/demo :: banner('wide')}"></div>
+  <div class="login-split">
+    <section class="login-brand" aria-label="ClassVoice">
+      <div class="brand-inner">
+        <img class="logo brand-logo" th:if="${logoUrl}" th:src="@{${logoUrl}}" alt="">
+        <div class="eyebrow">ClassVoice</div>
+        <h1 class="login-college" th:text="${collegeName}">Your College</h1>
+        <p class="login-headline">Honest feedback. Better teaching.</p>
+      </div>
+    </section>
+
+    <main class="login-panel">
+      <div class="login-form-wrap error-wrap">
+        <div class="error-mark" aria-hidden="true">!</div>
+        <p class="error-code muted">Error 404</p>
+        <h2 class="login-welcome">We could not find that</h2>
+        <p class="lede">The code or link may be mistyped, or the demo data may already have been deleted. Demo data is removed automatically after a few days.</p>
+        <p class="actions">
+          <a class="btn btn-primary" th:href="@{/demo}">Back to demo</a>
+          <a class="btn btn-secondary" th:href="@{/demo/student}">Enter a code</a>
+        </p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
