@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/demo :: head('Reports')}"></head>
+<body>
+  <div th:replace="~{fragments/demo :: banner('narrow')}"></div>
+  <main class="card demo-reports">
+    <header th:replace="~{fragments/demo :: top('Reports')}"></header>
+    <p class="actions">
+      <a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a>
+      <a class="btn btn-secondary small" th:href="@{/demo/teacher}">Create a new session</a>
+    </p>
+
+    <p class="lede">Type the teacher code you got when you created the session. Spaces, hyphens and small letters are fine.</p>
+    <div class="msg error" th:if="${teacherCodeError != null}" th:text="${teacherCodeError}">Error</div>
+
+    <form th:action="@{/demo/teacher/reports}" method="post">
+      <label for="teacherCode">Teacher code</label>
+      <input id="teacherCode" class="code-input" name="teacherCode" type="text" maxlength="20" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK" th:value="${teacherCode}">
+      <button type="submit">Find my report</button>
+    </form>
+    <p class="muted small-note">Students use the student code on the feedback page. It does not open reports.</p>
+
+    <!-- Session found and still open -->
+    <section class="panel demo-open-session" th:if="${openSession}">
+      <p class="demo-status"><span class="status-badge on">Open</span><span th:if="${closesAt != null}">until <strong th:text="${@appTime.format(closesAt)}">time</strong></span></p>
+      <h3 th:text="${s.title}">Session title</h3>
+      <p class="muted" th:text="${s.subject.name} + ' · section ' + ${s.section.name}">details</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-n" th:text="${responseCount}">0</span><span class="stat-l">Responses so far</span></div>
+      </div>
+
+      <details class="demo-end">
+        <summary>End session and open report</summary>
+        <div class="demo-end-body">
+          <p>Students can no longer give feedback after this. This cannot be undone.</p>
+          <form th:action="@{/demo/teacher/reports/end}" method="post">
+            <input type="hidden" name="teacherCode" th:value="${teacherCode}">
+            <p class="actions"><button type="submit" class="danger small">Yes, end session and open report</button></p>
+          </form>
+        </div>
+      </details>
+      <p class="actions"><a class="btn btn-secondary small" th:href="@{|/demo/report/${s.reportToken}|}">Open report without closing</a></p>
+    </section>
+  </main>
+</body>
+</html>

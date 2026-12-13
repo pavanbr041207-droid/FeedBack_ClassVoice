@@ -107,6 +107,15 @@ class DemoSiteTest {
         return null;
     }
 
+    private void closeNow(String code) {
+        jdbc.update("update demo_sessions set closes_at = ? where code = ?",
+                Timestamp.from(Instant.now().minusSeconds(5)), code);
+    }
+
+    private Timestamp closesAt(String code) {
+        return jdbc.queryForObject("select closes_at from demo_sessions where code = ?", Timestamp.class, code);
+    }
+
     private int count(String table) {
         Integer n = jdbc.queryForObject("select count(*) from " + table, Integer.class);
         return n == null ? 0 : n;
@@ -135,6 +144,7 @@ class DemoSiteTest {
                 .andExpect(header().string("Referrer-Policy", "no-referrer"));
     }
 
+
     // ---------- teacher side ----------
 
     @Test
@@ -146,7 +156,7 @@ class DemoSiteTest {
         assertThat(count("demo_sessions")).isEqualTo(1);
         mvc.perform(get(target)).andExpect(status().isOk()).andExpect(view().name("demo/teacher-created"))
                 .andExpect(model().attributeExists("feedbackCode", "feedbackUrl", "qrImage", "reportUrl",
-                        "sessionTitle"))
+                        "sessionTitle", "teacherCode", "teacherCodeDisplay", "closesAt", "keptUntil"))
                 .andExpect(header().string("Cache-Control", "no-store"));
     }
 
@@ -353,6 +363,100 @@ class DemoSiteTest {
         MvcResult result = mvc.perform(get("/demo/report/" + b.reportToken())).andReturn();
         DemoReport report = (DemoReport) result.getModelAndView().getModel().get("report");
         assertThat(report.submissions()).isZero();
+    }
+
+    // ---------- timing and the teacher code (S-15b) ----------
+
+    @Test
+    void aNewSessionStaysOpenForTenMinutesByDefaultOrForTheChosenTime() throws Exception {
+        mvc.perform(create("ds", "cse-a", "default")).andExpect(status().is3xxRedirection());
+        mvc.perform(create("ds", "cse-a", "half hour").param("sessionDuration", "30"))
+                .andExpect(status().is3xxRedirection());
+        long tenMinutes = jdbc.queryForObject("select count(*) from demo_sessions where title = 'default'", Long.class);
+        assertThat(tenMinutes).isEqualTo(1);
+        for (String[] row : new String[][] {{"default", "10"}, {"half hour", "30"}}) {
+            Timestamp created = jdbc.queryForObject("select created_at from demo_sessions where title = ?",
+                    Timestamp.class, row[0]);
+            Timestamp closes = jdbc.queryForObject("select closes_at from demo_sessions where title = ?",
+                    Timestamp.class, row[0]);
+            long minutes = Duration.between(created.toInstant(), closes.toInstant()).toMinutes();
+            assertThat(minutes).isEqualTo(Long.parseLong(row[1]));
+        }
+    }
+
+    @Test
+    void anUnknownDurationIsRejected() throws Exception {
+        mvc.perform(create("ds", "cse-a", "x").param("sessionDuration", "99999")).andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("form", "sessionDuration"));
+        assertThat(count("demo_sessions")).isZero();
+    }
+
+    @Test
+    void aClosedSessionTakesNoFeedback() throws Exception {
+        DemoSession s = newSession();
+        closeNow(s.code());
+        mvc.perform(get("/demo/feedback/" + s.code())).andExpect(status().isOk())
+                .andExpect(view().name("demo/feedback")).andExpect(model().attribute("state", hasToString("CLOSED")));
+        mvc.perform(review(s.code(), "4")).andExpect(model().attribute("state", hasToString("CLOSED")));
+        mvc.perform(submit(s.code(), "4")).andExpect(model().attribute("state", hasToString("CLOSED")));
+        assertThat(count("demo_submissions")).isZero();
+        mvc.perform(get("/demo/report/" + s.reportToken())).andExpect(status().isOk())
+                .andExpect(model().attribute("sessionOpen", false));
+    }
+
+    @Test
+    void theTeacherCodeIsSeparateFromTheStudentCodeAndTheReportToken() throws Exception {
+        DemoSession s = newSession();
+        assertThat(s.teacherCode()).hasSize(10).isNotEqualTo(s.code());
+        assertThat(s.teacherCode()).doesNotContain(s.reportToken());
+        mvc.perform(post("/demo/teacher/reports").with(csrf()).param("teacherCode", s.code()))
+                .andExpect(status().isOk()).andExpect(model().attributeExists("teacherCodeError"))
+                .andExpect(model().attribute("openSession", false));
+    }
+
+    @Test
+    void theReportsPageOpensTheReportOfAClosedSessionByTeacherCode() throws Exception {
+        DemoSession s = newSession();
+        closeNow(s.code());
+        mvc.perform(get("/demo/teacher/reports")).andExpect(status().isOk())
+                .andExpect(view().name("demo/teacher-reports"));
+        String typed = " " + s.teacherCode().substring(0, 5).toLowerCase() + "-" + s.teacherCode().substring(5) + " ";
+        mvc.perform(post("/demo/teacher/reports").with(csrf()).param("teacherCode", typed))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/demo/report/" + s.reportToken()));
+    }
+
+    @Test
+    void theReportsPageOffersToEndAnOpenSessionAndOpenTheReport() throws Exception {
+        DemoSession s = newSession();
+        mvc.perform(post("/demo/teacher/reports").with(csrf()).param("teacherCode", s.teacherCode()))
+                .andExpect(status().isOk()).andExpect(view().name("demo/teacher-reports"))
+                .andExpect(model().attribute("openSession", true))
+                .andExpect(model().attributeExists("s", "closesAt", "responseCount"));
+        assertThat(closesAt(s.code()).toInstant()).isAfter(Instant.now());
+        mvc.perform(post("/demo/teacher/reports/end").with(csrf()).param("teacherCode", s.teacherCode()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/demo/report/" + s.reportToken()));
+        assertThat(closesAt(s.code()).toInstant()).isBeforeOrEqualTo(Instant.now());
+        mvc.perform(get("/demo/feedback/" + s.code())).andExpect(model().attribute("state", hasToString("CLOSED")));
+    }
+
+    @Test
+    void aWrongOrMissingTeacherCodeShowsAnError() throws Exception {
+        mvc.perform(post("/demo/teacher/reports").with(csrf()).param("teacherCode", "ZZZZZZZZZZ"))
+                .andExpect(status().isOk()).andExpect(model().attributeExists("teacherCodeError"));
+        mvc.perform(post("/demo/teacher/reports").with(csrf())).andExpect(model().attributeExists("teacherCodeError"));
+        mvc.perform(post("/demo/teacher/reports/end").with(csrf()).param("teacherCode", "nope"))
+                .andExpect(status().isOk()).andExpect(model().attributeExists("teacherCodeError"));
+    }
+
+    @Test
+    void theTeacherCanEndTheSessionFromTheReportPage() throws Exception {
+        DemoSession s = newSession();
+        mvc.perform(get("/demo/report/" + s.reportToken())).andExpect(model().attribute("sessionOpen", true))
+                .andExpect(model().attributeExists("closesAt", "keptUntil"));
+        mvc.perform(post("/demo/report/" + s.reportToken() + "/end").with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/demo/report/" + s.reportToken()));
+        mvc.perform(get("/demo/report/" + s.reportToken())).andExpect(model().attribute("sessionOpen", false));
+        mvc.perform(post("/demo/report/" + "A".repeat(43) + "/end").with(csrf())).andExpect(status().isNotFound());
     }
 
     // ---------- admin pages ----------

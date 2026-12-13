@@ -7,10 +7,30 @@
     <header th:replace="~{fragments/demo :: top('Session report')}"></header>
 
     <p class="actions"><a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a></p>
-    <div class="notice warn"><strong>Private link.</strong> Anyone with this address can see this report. Do not share it publicly.</div>
+    <div class="notice warn"><strong>Private page.</strong> Anyone with this address can see this report. Do not share it publicly.</div>
 
     <h2 th:text="${report.session.title}">Title</h2>
     <p class="muted" th:text="${report.session.subject.name} + ' · section ' + ${report.session.section.name}">details</p>
+
+    <p class="demo-status">
+      <span class="status-badge" th:classappend="${sessionOpen} ? 'on' : 'off'" th:text="${sessionOpen} ? 'Open' : 'Closed'">Open</span>
+      <span th:if="${sessionOpen and closesAt != null}">Feedback is open until <strong th:text="${@appTime.format(closesAt)}">time</strong>.</span>
+      <span th:unless="${sessionOpen}">This session is closed. It takes no more feedback.</span>
+    </p>
+
+    <th:block th:if="${sessionOpen}">
+      <p class="muted">Student code: <strong th:text="${report.session.code}">CODE</strong>. New responses appear when you reload this page.</p>
+      <details class="demo-end">
+        <summary>End session now</summary>
+        <div class="demo-end-body">
+          <p>Students can no longer give feedback after this. This cannot be undone.</p>
+          <form th:action="@{|/demo/report/${s.reportToken}/end|}" method="post">
+            <p class="actions"><button type="submit" class="danger small">Yes, end session now</button></p>
+          </form>
+        </div>
+      </details>
+    </th:block>
+    <p class="muted small-note">Report kept until <strong th:text="${@appTime.format(keptUntil)}">date</strong>. <a th:href="@{/demo/teacher/reports}">Reports</a></p>
 
     <!-- Empty state -->
     <div class="empty-state" th:if="${feedbackCount == 0}">

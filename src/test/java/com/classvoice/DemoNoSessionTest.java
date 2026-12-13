@@ -30,7 +30,7 @@ class DemoNoSessionTest {
 
     @Test
     void publicDemoPagesCreateNoHttpSession() throws Exception {
-        for (String path : new String[] {"/demo", "/demo/student", "/demo/teacher"}) {
+        for (String path : new String[] {"/demo", "/demo/student", "/demo/teacher", "/demo/teacher/reports"}) {
             MvcResult r = mvc.perform(get(path)).andExpect(status().isOk()).andReturn();
             assertThat(r.getRequest().getSession(false)).as(path).isNull();
         }

@@ -84,9 +84,16 @@ public class DemoController {
             result.rejectValue("sessionTitle", "demo.title",
                     "Please keep the title under " + DemoSiteService.MAX_TITLE + " characters.");
         }
+        String durationText = form.getSessionDuration() == null || form.getSessionDuration().isBlank()
+                ? String.valueOf(DemoCatalog.DEFAULT_DURATION_MINUTES) : form.getSessionDuration().trim();
+        Integer minutes = DemoCatalog.durationMinutes(durationText).orElse(null);
+        if (minutes == null) {
+            result.rejectValue("sessionDuration", "demo.duration", "Please choose how long the session stays open.");
+        }
         if (!result.hasErrors()) {
             try {
-                DemoSession created = service.createSession(title, form.getDemoSubject(), form.getDemoSection());
+                DemoSession created = service.createSession(title, form.getDemoSubject(), form.getDemoSection(),
+                        minutes);
                 return "redirect:/demo/teacher/created/" + created.reportToken();
             } catch (DemoSiteService.InvalidInputException e) {
                 result.reject("demo.invalid", e.getMessage());
@@ -114,6 +121,11 @@ public class DemoController {
         model.addAttribute("qrImage", "/demo/feedback/" + s.code() + "/qr.png");
         model.addAttribute("reportUrl", links.reportUrl(request, s.reportToken()));
         model.addAttribute("reportPath", "/demo/report/" + s.reportToken());
+        model.addAttribute("teacherCode", s.teacherCode());
+        model.addAttribute("teacherCodeDisplay", s.getTeacherCodeDisplay());
+        model.addAttribute("closesAt", s.closesAt());
+        model.addAttribute("sessionOpen", service.isOpen(s));
+        model.addAttribute("keptUntil", service.keptUntil(s));
         return "demo/teacher-created";
     }
 
@@ -132,7 +144,60 @@ public class DemoController {
         model.addAttribute("feedbackUrl", links.feedbackUrl(request, s.code()));
         model.addAttribute("feedbackPath", "/demo/feedback/" + s.code());
         model.addAttribute("qrImage", "/demo/feedback/" + s.code() + "/qr.png");
+        model.addAttribute("sessionOpen", service.isOpen(s));
+        model.addAttribute("closesAt", s.closesAt());
+        model.addAttribute("keptUntil", service.keptUntil(s));
         return "demo/report";
+    }
+
+    /** The teacher closes the session from the report page. */
+    @PostMapping("/report/{token}/end")
+    public String endFromReport(@PathVariable String token, HttpServletResponse response) {
+        DemoSession s = service.findByToken(token).orElse(null);
+        if (s == null) {
+            return notFoundPage(response);
+        }
+        service.endNow(s);
+        return "redirect:/demo/report/" + s.reportToken();
+    }
+
+    // ---------- teacher Reports page: open a report with the teacher code ----------
+
+    @GetMapping("/teacher/reports")
+    public String reportsPage(Model model) {
+        model.addAttribute("teacherCode", "");
+        model.addAttribute("teacherCodeError", null);
+        model.addAttribute("openSession", false);
+        return "demo/teacher-reports";
+    }
+
+    /** A closed session goes straight to its report. An open one asks: end it and open the report, or just look. */
+    @PostMapping("/teacher/reports")
+    public String reportsLookup(@RequestParam(required = false) String teacherCode, Model model) {
+        DemoSession s = service.findByTeacherCode(teacherCode).orElse(null);
+        if (s == null) {
+            return reportsNotFound(model, teacherCode);
+        }
+        if (!service.isOpen(s)) {
+            return "redirect:/demo/report/" + s.reportToken();
+        }
+        model.addAttribute("teacherCode", s.teacherCode());
+        model.addAttribute("teacherCodeError", null);
+        model.addAttribute("openSession", true);
+        model.addAttribute("s", s);
+        model.addAttribute("closesAt", s.closesAt());
+        model.addAttribute("responseCount", service.countSubmissions(s.code()));
+        return "demo/teacher-reports";
+    }
+
+    @PostMapping("/teacher/reports/end")
+    public String reportsEnd(@RequestParam(required = false) String teacherCode, Model model) {
+        DemoSession s = service.findByTeacherCode(teacherCode).orElse(null);
+        if (s == null) {
+            return reportsNotFound(model, teacherCode);
+        }
+        service.endNow(s);
+        return "redirect:/demo/report/" + s.reportToken();
     }
 
     // ---------- student side ----------
@@ -172,6 +237,9 @@ public class DemoController {
             response.setStatus(404);
             return state(model, State.NOT_FOUND, null);
         }
+        if (!service.isOpen(s)) {
+            return state(model, State.CLOSED, s);
+        }
         if (doneCookie.has(request, s.code())) {
             return state(model, State.ALREADY, s);
         }
@@ -186,6 +254,9 @@ public class DemoController {
         if (s == null) {
             response.setStatus(404);
             return state(model, State.NOT_FOUND, null);
+        }
+        if (!service.isOpen(s)) {
+            return state(model, State.CLOSED, s);
         }
         if (doneCookie.has(request, s.code())) {
             return state(model, State.ALREADY, s);
@@ -212,6 +283,9 @@ public class DemoController {
             response.setStatus(404);
             return state(model, State.NOT_FOUND, null);
         }
+        if (!service.isOpen(s)) {
+            return state(model, State.CLOSED, s);
+        }
         if (doneCookie.has(request, s.code())) {
             return state(model, State.ALREADY, s);
         }
@@ -225,6 +299,7 @@ public class DemoController {
                 response.setStatus(404);
                 return state(model, State.NOT_FOUND, null);
             case FULL:
+            case CLOSED:
                 return state(model, State.CLOSED, s);
             default:
                 doneCookie.add(request, response, s.code());
@@ -264,9 +339,19 @@ public class DemoController {
 
     // ---------- helpers ----------
 
+    private String reportsNotFound(Model model, String typed) {
+        model.addAttribute("teacherCode", typed == null ? "" : typed.trim());
+        model.addAttribute("teacherCodeError", typed == null || typed.isBlank()
+                ? "Please type your teacher code."
+                : "No demo session has that teacher code. Check it and try again. (The student code does not open reports.)");
+        model.addAttribute("openSession", false);
+        return "demo/teacher-reports";
+    }
+
     private String createForm(Model model) {
         model.addAttribute("demoSubjects", DemoCatalog.SUBJECTS);
         model.addAttribute("demoSections", DemoCatalog.SECTIONS);
+        model.addAttribute("demoDurations", DemoCatalog.DURATIONS);
         return "demo/teacher-create";
     }
 

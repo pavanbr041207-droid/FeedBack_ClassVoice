@@ -43,3 +43,5 @@
 35. A demo visitor can answer the same demo session again from another browser or after clearing cookies. This is allowed on purpose (it is a demo).
 36. Anyone who has a demo report link can read that report until the data is deleted (at most 7 days). Demo data must never contain real names.
 37. S-15 demo pages were built by the front end from a draft and adapted by the backend (docs/CONTRACT_S15.md). Nothing has been rendered in a browser or on a phone yet.
+38. Demo teacher code has about 50 bits (32 characters, length 10). Rate limits make guessing impractical for a demo, but it is weaker than the 256-bit report token. Anyone who has the teacher code can read and end that demo session.
+39. Demo sessions made before V13 (local test data only) have no teacher code and no closing time; delete them with "Delete all demo data".

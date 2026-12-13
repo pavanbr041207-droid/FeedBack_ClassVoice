@@ -5,9 +5,17 @@
   <div th:replace="~{fragments/demo :: banner('narrow')}"></div>
   <main class="card demo-create">
     <header th:replace="~{fragments/demo :: top('Create a demo session')}"></header>
-    <p><a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a></p>
+    <p class="actions">
+      <a class="btn btn-secondary small" th:href="@{/demo}">&larr; Demo home</a>
+      <a class="btn btn-secondary small" th:href="@{/demo/teacher/reports}">Reports</a>
+    </p>
 
-    <p class="lede">Pick a subject and a section. You get a code and a QR code to share, and a private report link.</p>
+    <p class="lede">Pick a subject and a section, and choose how long feedback stays open.</p>
+    <ul class="demo-gets">
+      <li><strong>Student code and QR code</strong> to share with the class.</li>
+      <li><strong>Teacher code</strong> to open your report later.</li>
+    </ul>
+    <p class="muted small-note">Already have a teacher code? Open <a th:href="@{/demo/teacher/reports}">Reports</a>.</p>
     <div class="msg error" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error</div>
 
     <form th:action="@{/demo/teacher/sessions}" th:object="${form}" method="post">
@@ -24,6 +32,13 @@
         <option th:each="s : ${demoSections}" th:value="${s.id}" th:text="${s.name}">Section</option>
       </select>
       <div class="field-error" th:if="${#fields.hasErrors('demoSection')}" th:errors="*{demoSection}"></div>
+
+      <label for="sessionDuration">Stays open for</label>
+      <select id="sessionDuration" th:field="*{sessionDuration}">
+        <option th:each="d : ${demoDurations}" th:value="${d.id}" th:text="${d.name}">10 minutes</option>
+      </select>
+      <p class="muted small-note">After this time students can no longer give feedback. You can also end the session yourself from Reports.</p>
+      <div class="field-error" th:if="${#fields.hasErrors('sessionDuration')}" th:errors="*{sessionDuration}"></div>
 
       <label for="sessionTitle">Session title (optional)</label>
       <input id="sessionTitle" th:field="*{sessionTitle}" type="text" maxlength="60" autocomplete="off">

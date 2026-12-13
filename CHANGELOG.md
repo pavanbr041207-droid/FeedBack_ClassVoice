@@ -50,3 +50,9 @@ teacher creates a demo session (code, QR, private long report link), student giv
 no-referrer, per-address rate limit), caps, daily clean-up of data older than 7 days, signed one-answer-per-browser cookie, honeypot field,
 model attributes demoSiteMode/demoLiveUrl for the sign-in page, front-end templates (shared demo fragments, review step, error pages, CSS layer, demo.js), tests, DEPLOY_DEMO.md, CONTRACT_S15.md.
 Real site: unchanged; /demo and /admin/demo answer 404.
+
+## S-15b Timed demo sessions and teacher code (2026-12-13) - IMPLEMENTED - NOT VERIFIED <!-- s15b-recorded -->
+Added: a demo session closes after a chosen time (10 minutes, 30 minutes, 1 hour, 24 hours; default 10); the teacher can end it from the Reports page or the report page; a separate 10-character teacher code opens the report on a new Reports page (the long report link is no longer shown); Flyway V13 (closes_at, teacher_code); report page shows open or closed and how long the data is kept. Tests added to DemoSiteTest, new DemoNoSessionTest (moved out after the csrf() helper changed a test context).
+
+## S-15b front end (2026-12-13) - MERGED - NOT VERIFIED <!-- s15b-fe -->
+Front-end pages for timed sessions, teacher code and Reports (teacher-create, teacher-created, teacher-reports, report, S-15b CSS layer, [hidden] rule) merged. The front end had dropped the rule ".login-page .demo-bar" from the CSS by mistake; the backend agent kept it.

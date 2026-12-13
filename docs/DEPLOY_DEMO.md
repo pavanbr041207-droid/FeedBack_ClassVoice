@@ -12,7 +12,7 @@ Status: **NOT DEPLOYED.** Written from the S-12 deploy guide (`DEPLOY.md`). Host
 | Link on GitHub | never | `https://<demo-address>/demo` |
 | Admin sign-in | your real admin | a **different** admin you create on the demo site |
 
-The two sites are not connected. Nothing from the demo can reach real data.
+Teacher codes and student codes are different. The two sites are not connected. Nothing from the demo can reach real data.
 
 ## Render free hours are shared
 Render gives 750 free instance hours per month for the whole workspace. A service that is awake all month uses about 720. Two free services kept awake would run out and Render would suspend **both**. Choose one:
@@ -43,6 +43,11 @@ Render gives 750 free instance hours per month for the whole workspace. A servic
    - On the **real** site `/demo` must answer "not found".
 8. **Real site link (optional)**: set `CLASSVOICE_DEMO_URL=https://<demo-address>/demo` on the real service. The sign-in page then shows a "See live demo" link. Leave it empty to hide it.
 9. **GitHub**: put only the demo address in your profile or README. Never the real site.
+
+## How a teacher uses the demo
+1. Try as Teacher > pick subject, section and how long it stays open (10 minutes by default) > Create session.
+2. The page shows the **student code** (and QR and link) for the class, and the **teacher code** to keep.
+3. Later: Try as Teacher > **Reports** > type the teacher code. An open session can be ended there; the report opens.
 
 ## Limits and clean-up
 - Demo data older than 7 days is deleted every 6 hours. The demo admin can delete everything at once (Demo > Delete all demo data).

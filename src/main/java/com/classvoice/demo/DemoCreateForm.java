@@ -6,6 +6,7 @@ public class DemoCreateForm {
     private String demoSubject;
     private String demoSection;
     private String sessionTitle;
+    private String sessionDuration = "10";
 
     public String getDemoSubject() {
         return demoSubject;
@@ -29,5 +30,13 @@ public class DemoCreateForm {
 
     public void setSessionTitle(String sessionTitle) {
         this.sessionTitle = sessionTitle;
+    }
+
+    public String getSessionDuration() {
+        return sessionDuration;
+    }
+
+    public void setSessionDuration(String sessionDuration) {
+        this.sessionDuration = sessionDuration;
     }
 }

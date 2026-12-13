@@ -7,12 +7,17 @@
     <header th:replace="~{fragments/demo :: top('Session created')}"></header>
 
     <div class="msg ok big">Your demo session is ready.</div>
-    <p class="muted" th:if="${sessionTitle}" th:text="${sessionTitle}">Title</p>
+    <h2 th:if="${sessionTitle}" th:text="${sessionTitle}">Title</h2>
+    <p class="demo-status">
+      <span class="status-badge" th:classappend="${sessionOpen} ? 'on' : 'off'" th:text="${sessionOpen} ? 'Open' : 'Closed'">Open</span>
+      <span th:if="${closesAt != null}">Feedback is open until <strong th:text="${@appTime.format(closesAt)}">time</strong>.</span>
+    </p>
 
     <div class="demo-created-grid">
       <section class="panel">
-        <h3>Feedback code</h3>
-        <p class="code-big" th:text="${feedbackCode}">ABC123</p>
+        <h3>Student code</h3>
+        <p class="muted small-note">Show this to the class. It opens the feedback form only.</p>
+        <p class="code-big" th:text="${feedbackCode}">ABC1234</p>
         <p class="actions">
           <button type="button" class="ghost small" data-copy th:attr="data-copy=${feedbackCode}">Copy code</button>
         </p>
@@ -33,21 +38,25 @@
       </section>
     </div>
 
-    <section class="panel demo-report-box">
-      <h3>Private report link</h3>
-      <div class="notice warn"><strong>Save the report link.</strong> Anyone with it can see the report.</div>
-      <label for="reportUrl">Report link</label>
-      <input id="reportUrl" type="text" readonly th:value="${reportUrl}">
+    <section class="panel demo-teacher-box">
+      <h3>Teacher code</h3>
+      <div class="notice warn"><strong>Keep this code.</strong> It is the only way to open your report later. Do not give it to students.</div>
+      <p class="code-big teacher" th:text="${teacherCodeDisplay}">ABCDE-FGHJK</p>
       <p class="actions">
-        <button type="button" class="ghost small" data-copy data-copy-from="reportUrl" th:attr="data-copy=${reportUrl}">Copy report link</button>
+        <button type="button" class="ghost small" data-copy th:attr="data-copy=${teacherCode}">Copy teacher code</button>
       </p>
+      <ol class="demo-steps">
+        <li>Go to <strong>Reports</strong>.</li>
+        <li>Type the teacher code.</li>
+        <li>Read the report, or end the session early.</li>
+      </ol>
     </section>
 
     <p class="actions demo-open">
       <a class="btn btn-primary" th:href="${feedbackUrl}">Open feedback page</a>
-      <a class="btn btn-secondary" th:href="${reportUrl}">Open report</a>
+      <a class="btn btn-secondary" th:href="@{/demo/teacher/reports}">Go to Reports</a>
     </p>
-    <p class="muted small-note">Demo data is deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days.</p>
+    <p class="muted small-note">Demo data is deleted automatically on <strong th:text="${@appTime.format(keptUntil)}">date</strong> (<span th:text="${retentionDays} ?: 7">7</span> days after creation).</p>
   </main>
   <script th:src="@{/js/demo.js}" defer></script>
 </body>

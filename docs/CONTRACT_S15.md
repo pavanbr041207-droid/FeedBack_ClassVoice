@@ -1,4 +1,4 @@
-# S-15 Demo Mode: contract between backend and front end (v2, final)
+# S-15 Demo Mode: contract between backend and front end (v3: timed sessions and teacher code)
 
 v1 was written before the front-end draft arrived. v2 follows the front-end names (BACKEND_REQUEST_S15.md, FRONTEND_CHANGES_S15.md), so their templates work with the backend unchanged except for the small edits listed in section 6.
 
@@ -57,3 +57,29 @@ Keep these in later front-end versions.
 
 ## 6. Not done / open
 - Nothing in these pages was rendered or run by the backend agent (no Maven, no browser).
+
+## 7. S-15b additions (v3): timed sessions, teacher code, Reports page
+Owner request after the local click-through: a session closes by time, the teacher can end it, and the teacher opens the report with a separate teacher code on a Reports page. The long report link is no longer shown to the teacher (the report address still exists; it is reached through the teacher code, or from the created page by code only).
+
+Codes: **student code** 7 characters (opens the feedback form only), **teacher code** 10 characters (opens the report). Typed with spaces, hyphens or small letters is fine. Shown as `ABCDE-FGHJK`.
+
+| Route | Method | View | Model / fields |
+|---|---|---|---|
+| `/demo/teacher` (changed) | GET | `demo/teacher-create` | adds `demoDurations` (`id` = minutes as text: 10, 30, 60, 1440; `name`). Form gets field `sessionDuration` (default 10) with a field error when invalid |
+| `/demo/teacher/created/{token}` (changed) | GET | `demo/teacher-created` | adds `teacherCode` (10 characters), `teacherCodeDisplay` (`ABCDE-FGHJK`), `closesAt`, `sessionOpen`, `keptUntil`. `reportUrl` and `reportPath` still exist but the page no longer shows the long link |
+| `/demo/teacher/reports` | GET | `demo/teacher-reports` | `teacherCode` (empty), `teacherCodeError` (null), `openSession` (false) |
+| `/demo/teacher/reports` | POST | closed session: redirect to the report. Open session: `demo/teacher-reports` with `openSession` true. Wrong code: same view with `teacherCodeError` | field `teacherCode`. When open: `s`, `closesAt`, `responseCount`, `teacherCode` |
+| `/demo/teacher/reports/end` | POST | redirect to the report (or the Reports view with `teacherCodeError`) | field `teacherCode` |
+| `/demo/report/{token}` (changed) | GET | `demo/report` | adds `sessionOpen` (boolean), `closesAt` (may be null for old rows), `keptUntil` |
+| `/demo/report/{token}/end` | POST | redirect to the report | none (CSRF only). "End session now" button, shown while open |
+| `/demo/feedback/{code}` (changed) | GET, review, submit | `demo/feedback` with `state` CLOSED after the closing time or when the session is full | `s` |
+
+Behaviour: a session stays open for the chosen time (10 minutes by default, 30 minutes, 1 hour, 24 hours). After that, or after "End session", feedback pages show CLOSED. The report stays readable until the 7-day clean-up. Sessions made before V13 have no closing time and stay open until cleaned up.
+Templates the backend changed in this step (plain markup; the front end may restyle, keeping names and fields): `demo/teacher-create`, `demo/teacher-created`, `demo/teacher-reports` (new), `demo/report`.
+
+## 8. Answers to BACKEND_REQUEST_S15b (backend agent, 2026-12-13)
+1. `s` on /demo/teacher/reports (when `openSession` is true) is the demo session: `s.subject.name`, `s.section.name`, `s.title`, `s.reportToken`, `s.code` all exist.
+2. `keptUntil` is never null: it is the creation time plus the retention days, and the creation time is a required column (also for sessions made before V13).
+3. `sessionOpen` is in the created-page model (and the report model). `closesAt` can be null only for sessions made before V13: both pages already guard it.
+4. The server removes spaces and hyphens and changes small letters to capitals before it looks the teacher code up.
+5. The three edits of section 5 are kept (feedback.html and feedback-review.html were not changed by the front end).

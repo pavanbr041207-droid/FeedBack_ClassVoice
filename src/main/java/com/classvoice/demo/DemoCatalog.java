@@ -29,6 +29,15 @@ public final class DemoCatalog {
             new Option("cse-b", "CSE - Section B"),
             new Option("ece-a", "ECE - Section A"));
 
+    /** How long a demo session accepts feedback. The first entry is the default. */
+    public static final List<Option> DURATIONS = List.of(
+            new Option("10", "10 minutes"),
+            new Option("30", "30 minutes"),
+            new Option("60", "1 hour"),
+            new Option("1440", "24 hours"));
+
+    public static final int DEFAULT_DURATION_MINUTES = 10;
+
     private DemoCatalog() {
     }
 
@@ -38,6 +47,11 @@ public final class DemoCatalog {
 
     public static Optional<Option> section(String id) {
         return find(SECTIONS, id);
+    }
+
+    /** The number of minutes for a duration id, or empty if the id is not one of the choices. */
+    public static Optional<Integer> durationMinutes(String id) {
+        return find(DURATIONS, id).map(o -> Integer.valueOf(o.id()));
     }
 
     private static Optional<Option> find(List<Option> list, String id) {

@@ -37,9 +37,17 @@ public class DemoSiteService {
     private static final Pattern TOKEN_FORMAT = Pattern.compile("^[A-Za-z0-9_-]{20,64}$");
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private static final RowMapper<DemoSession> SESSION_MAPPER = (rs, n) -> new DemoSession(
-            rs.getString("code"), rs.getString("report_token"), rs.getString("title"),
-            rs.getString("subject_name"), rs.getString("section_name"), rs.getTimestamp("created_at").toInstant());
+    private static final int TEACHER_CODE_LENGTH = 10;
+    private static final Pattern TEACHER_CODE_FORMAT = Pattern.compile("^[A-Z0-9]{" + TEACHER_CODE_LENGTH + "}$");
+    private static final String SESSION_COLUMNS =
+            "code, report_token, title, subject_name, section_name, created_at, closes_at, teacher_code";
+
+    private static final RowMapper<DemoSession> SESSION_MAPPER = (rs, n) -> {
+        Timestamp closes = rs.getTimestamp("closes_at");
+        return new DemoSession(rs.getString("code"), rs.getString("report_token"), rs.getString("title"),
+                rs.getString("subject_name"), rs.getString("section_name"), rs.getTimestamp("created_at").toInstant(),
+                closes == null ? null : closes.toInstant(), rs.getString("teacher_code"));
+    };
 
     /** The demo is full (too many demo sessions). Shown to the visitor as a friendly message. */
     public static class DemoFullException extends RuntimeException {
@@ -56,7 +64,7 @@ public class DemoSiteService {
     }
 
     public enum SubmitResult {
-        OK, NOT_FOUND, FULL
+        OK, NOT_FOUND, FULL, CLOSED
     }
 
     public record AnswerValue(Integer rating, String choice, String text) {
@@ -165,12 +173,20 @@ public class DemoSiteService {
 
     // ---------- sessions ----------
 
-    /** No transaction on purpose: a clash on the unique code must not abort a whole PostgreSQL transaction. */
+    /** Creates a session that stays open for the default time (10 minutes). */
     public DemoSession createSession(String title, String subjectId, String sectionId) {
+        return createSession(title, subjectId, sectionId, DemoCatalog.DEFAULT_DURATION_MINUTES);
+    }
+
+    /** No transaction on purpose: a clash on a unique code must not abort a whole PostgreSQL transaction. */
+    public DemoSession createSession(String title, String subjectId, String sectionId, int openMinutes) {
         DemoCatalog.Option subject = DemoCatalog.subject(subjectId)
                 .orElseThrow(() -> new InvalidInputException("Please choose a subject."));
         DemoCatalog.Option section = DemoCatalog.section(sectionId)
                 .orElseThrow(() -> new InvalidInputException("Please choose a class."));
+        if (DemoCatalog.durationMinutes(String.valueOf(openMinutes)).isEmpty()) {
+            throw new InvalidInputException("Please choose how long the session stays open.");
+        }
         String clean = title == null ? "" : title.replaceAll("\\p{Cntrl}", " ").trim().replaceAll("\\s+", " ");
         if (clean.length() > MAX_TITLE) {
             throw new InvalidInputException("Please keep the title under " + MAX_TITLE + " characters.");
@@ -182,14 +198,16 @@ public class DemoSiteService {
             throw new DemoFullException();
         }
         Instant now = time.now();
+        Instant closes = now.plus(Duration.ofMinutes(openMinutes));
         for (int attempt = 0; attempt < 5; attempt++) {
-            String code = randomCode();
+            String code = randomCode(CODE_LENGTH);
             String token = randomToken();
+            String teacherCode = randomCode(TEACHER_CODE_LENGTH);
             try {
-                jdbc.update("insert into demo_sessions (code, report_token, title, subject_name, section_name, created_at) "
-                        + "values (?, ?, ?, ?, ?, ?)", code, token, clean, subject.name(), section.name(),
-                        Timestamp.from(now));
-                return new DemoSession(code, token, clean, subject.name(), section.name(), now);
+                jdbc.update("insert into demo_sessions (code, report_token, title, subject_name, section_name, "
+                        + "created_at, closes_at, teacher_code) values (?, ?, ?, ?, ?, ?, ?, ?)", code, token, clean,
+                        subject.name(), section.name(), Timestamp.from(now), Timestamp.from(closes), teacherCode);
+                return new DemoSession(code, token, clean, subject.name(), section.name(), now, closes, teacherCode);
             } catch (DuplicateKeyException e) {
                 // an astronomically unlikely clash: try new random values
             }
@@ -203,8 +221,8 @@ public class DemoSiteService {
         if (!CODE_FORMAT.matcher(c).matches()) {
             return Optional.empty();
         }
-        return jdbc.query("select code, report_token, title, subject_name, section_name, created_at "
-                + "from demo_sessions where code = ?", SESSION_MAPPER, c).stream().findFirst();
+        return jdbc.query("select " + SESSION_COLUMNS + " from demo_sessions where code = ?", SESSION_MAPPER, c)
+                .stream().findFirst();
     }
 
     @Transactional(readOnly = true)
@@ -212,8 +230,41 @@ public class DemoSiteService {
         if (token == null || !TOKEN_FORMAT.matcher(token).matches()) {
             return Optional.empty();
         }
-        return jdbc.query("select code, report_token, title, subject_name, section_name, created_at "
-                + "from demo_sessions where report_token = ?", SESSION_MAPPER, token).stream().findFirst();
+        return jdbc.query("select " + SESSION_COLUMNS + " from demo_sessions where report_token = ?", SESSION_MAPPER,
+                token).stream().findFirst();
+    }
+
+    /** The teacher code may be typed with spaces, hyphens or small letters (ABCDE-FGHJK). */
+    @Transactional(readOnly = true)
+    public Optional<DemoSession> findByTeacherCode(String teacherCode) {
+        String c = normaliseTeacherCode(teacherCode);
+        if (!TEACHER_CODE_FORMAT.matcher(c).matches()) {
+            return Optional.empty();
+        }
+        return jdbc.query("select " + SESSION_COLUMNS + " from demo_sessions where teacher_code = ?", SESSION_MAPPER,
+                c).stream().findFirst();
+    }
+
+    public static String normaliseTeacherCode(String text) {
+        return text == null ? "" : text.replaceAll("[\\s-]", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /** True while the session still takes feedback. A session without a closing time (older rows) stays open. */
+    public boolean isOpen(DemoSession session) {
+        return session.closesAt() == null || time.now().isBefore(session.closesAt());
+    }
+
+    /** Closes the session now. Does nothing if it is already closed. */
+    @Transactional
+    public void endNow(DemoSession session) {
+        Instant now = time.now();
+        jdbc.update("update demo_sessions set closes_at = ? where code = ? and (closes_at is null or closes_at > ?)",
+                Timestamp.from(now), session.code(), Timestamp.from(now));
+    }
+
+    /** Until when the demo data of a session is kept (then the daily clean-up deletes it). */
+    public Instant keptUntil(DemoSession session) {
+        return session.createdAt().plus(Duration.ofDays(retentionDays));
     }
 
     @Transactional(readOnly = true)
@@ -301,6 +352,9 @@ public class DemoSiteService {
             return SubmitResult.NOT_FOUND;
         }
         String sessionCode = found.get().code();
+        if (!isOpen(found.get())) {
+            return SubmitResult.CLOSED;
+        }
         if (countSubmissions(sessionCode) >= maxFeedbackPerSession) {
             return SubmitResult.FULL;
         }
@@ -367,9 +421,9 @@ public class DemoSiteService {
 
     // ---------- random values ----------
 
-    private static String randomCode() {
-        StringBuilder sb = new StringBuilder(CODE_LENGTH);
-        for (int i = 0; i < CODE_LENGTH; i++) {
+    private static String randomCode(int length) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
             sb.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
         }
         return sb.toString();
