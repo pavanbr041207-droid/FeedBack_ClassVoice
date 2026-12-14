@@ -1068,3 +1068,7 @@ details.demo-end > summary { display: flex; align-items: center; min-height: 44p
 details.demo-end > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 details.demo-end[open] > summary { border-bottom: 1px solid var(--border); }
 .demo-end-body { padding: 4px 14px 8px; }
+
+/* S-15c: share panels (student code, link, QR) on the report page while the session is open */
+.demo-report .panel input[readonly] { width: 100%; }
+.demo-report .demo-share img.qr { margin-left: auto; margin-right: auto; }

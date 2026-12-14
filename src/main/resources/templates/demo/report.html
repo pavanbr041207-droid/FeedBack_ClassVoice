@@ -19,7 +19,32 @@
     </p>
 
     <th:block th:if="${sessionOpen}">
-      <p class="muted">Student code: <strong th:text="${report.session.code}">CODE</strong>. New responses appear when you reload this page.</p>
+      <!-- Share details stay here while the session is open, so the teacher can show them again at any time -->
+      <div class="demo-created-grid demo-share">
+        <section class="panel">
+          <h3>Student code</h3>
+          <p class="muted small-note">Show this to the class. It opens the feedback form only. It stays on this page until the session is closed.</p>
+          <p class="code-big" th:text="${report.session.code}">ABC1234</p>
+          <p class="actions">
+            <button type="button" class="ghost small" data-copy th:attr="data-copy=${report.session.code}">Copy code</button>
+          </p>
+
+          <label for="feedbackUrl">Student link</label>
+          <input id="feedbackUrl" type="text" readonly th:value="${feedbackUrl}">
+          <p class="actions">
+            <button type="button" class="ghost small" data-copy data-copy-from="feedbackUrl" th:attr="data-copy=${feedbackUrl}">Copy link</button>
+            <button type="button" class="ghost small" hidden data-share-url th:attr="data-share-url=${feedbackUrl},data-share-title=${report.session.title}">Share</button>
+          </p>
+        </section>
+
+        <section class="panel">
+          <h3>QR code</h3>
+          <p class="muted small-note">Students scan this with their phone camera. It opens the feedback page.</p>
+          <img class="qr" th:src="@{${qrImage}}" width="220" height="220" alt="QR code that opens the feedback page">
+          <p class="actions"><a class="btn btn-secondary small" th:href="@{${qrImage}}" download="classvoice-demo-qr.png">Download QR code</a></p>
+        </section>
+      </div>
+      <p class="muted">New responses appear when you reload this page.</p>
       <details class="demo-end">
         <summary>End session now</summary>
         <div class="demo-end-body">
@@ -75,5 +100,6 @@
     </th:block>
     <p class="muted small-note">Demo data is deleted automatically after <span th:text="${retentionDays} ?: 7">7</span> days.</p>
   </main>
+  <script th:src="@{/js/demo.js}" defer></script>
 </body>
 </html>

@@ -83,3 +83,6 @@ Templates the backend changed in this step (plain markup; the front end may rest
 3. `sessionOpen` is in the created-page model (and the report model). `closesAt` can be null only for sessions made before V13: both pages already guard it.
 4. The server removes spaces and hyphens and changes small letters to capitals before it looks the teacher code up.
 5. The three edits of section 5 are kept (feedback.html and feedback-review.html were not changed by the front end).
+
+## 9. S-15c: share details on the report page (backend agent wrote both parts, 2026-12-14)
+While a demo session is open, `demo/report` shows the student code, the student link (copy and Share buttons) and the QR code, so the teacher can show them again at any time. After the session is closed they are not shown. No new routes or model names: the page uses `report.session.code`, `feedbackUrl`, `qrImage` and `sessionOpen`. The page loads `/js/demo.js` for the copy and Share buttons. Keep this when restyling.

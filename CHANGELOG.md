@@ -56,3 +56,6 @@ Added: a demo session closes after a chosen time (10 minutes, 30 minutes, 1 hour
 
 ## S-15b front end (2026-12-13) - MERGED - NOT VERIFIED <!-- s15b-fe -->
 Front-end pages for timed sessions, teacher code and Reports (teacher-create, teacher-created, teacher-reports, report, S-15b CSS layer, [hidden] rule) merged. The front end had dropped the rule ".login-page .demo-bar" from the CSS by mistake; the backend agent kept it.
+
+## S-15c Share details on the demo report page (2026-12-14) - IMPLEMENTED - NOT VERIFIED <!-- s15c-recorded -->
+The demo report page keeps the student code, student link (copy, Share) and QR code (download) visible while the session is open; they disappear when it is closed. Owner request: there was no other way to share the QR or link after leaving the created page. Templates and CSS only, plus one test. Written by the backend agent on the owner's instruction (no separate front-end round).

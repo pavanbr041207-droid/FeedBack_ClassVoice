@@ -3,10 +3,12 @@ package com.classvoice;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasToString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -446,6 +448,19 @@ class DemoSiteTest {
         mvc.perform(post("/demo/teacher/reports").with(csrf())).andExpect(model().attributeExists("teacherCodeError"));
         mvc.perform(post("/demo/teacher/reports/end").with(csrf()).param("teacherCode", "nope"))
                 .andExpect(status().isOk()).andExpect(model().attributeExists("teacherCodeError"));
+    }
+
+    @Test
+    void theReportKeepsTheStudentLinkAndQrCodeWhileTheSessionIsOpenOnly() throws Exception {
+        DemoSession s = newSession();
+        String qr = "/demo/feedback/" + s.code() + "/qr.png";
+        mvc.perform(get("/demo/report/" + s.reportToken())).andExpect(status().isOk())
+                .andExpect(model().attributeExists("feedbackUrl", "qrImage"))
+                .andExpect(content().string(containsString(qr)))
+                .andExpect(content().string(containsString(s.code())));
+        closeNow(s.code());
+        mvc.perform(get("/demo/report/" + s.reportToken())).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString(qr))));
     }
 
     @Test
