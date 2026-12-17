@@ -59,3 +59,6 @@ Front-end pages for timed sessions, teacher code and Reports (teacher-create, te
 
 ## S-15c Share details on the demo report page (2026-12-14) - IMPLEMENTED - NOT VERIFIED <!-- s15c-recorded -->
 The demo report page keeps the student code, student link (copy, Share) and QR code (download) visible while the session is open; they disappear when it is closed. Owner request: there was no other way to share the QR or link after leaving the created page. Templates and CSS only, plus one test. Written by the backend agent on the owner's instruction (no separate front-end round).
+
+## S-15d "My details" table overflow (2026-12-14) - IMPLEMENTED - NOT VERIFIED <!-- s15d-recorded -->
+The key/value table in the side card of the student home page was wider than its column (name, USN and department stuck out of the card). CSS only: fixed table layout, 40% label column, long words wrap. Reported by the owner with a screenshot of the real student page.

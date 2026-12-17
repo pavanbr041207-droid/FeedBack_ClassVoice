@@ -1072,3 +1072,9 @@ details.demo-end[open] > summary { border-bottom: 1px solid var(--border); }
 /* S-15c: share panels (student code, link, QR) on the report page while the session is open */
 .demo-report .panel input[readonly] { width: 100%; }
 .demo-report .demo-share img.qr { margin-left: auto; margin-right: auto; }
+
+/* S-15d: "My details" card on the student, teacher and admin home pages. The key/value table must fit the side
+   column at any text size: fixed layout, the label column about 40%, long words wrap instead of sticking out. */
+.dash-side table.kv { width: 100%; table-layout: fixed; }
+.dash-side table.kv th { width: 40%; padding-right: 12px; overflow-wrap: anywhere; vertical-align: top; }
+.dash-side table.kv td { overflow-wrap: anywhere; vertical-align: top; }
